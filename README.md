@@ -112,13 +112,15 @@ Planned custom events: `reservation_created` and `photo_uploaded`, emitted after
 
 ## Cloud deployment roadmap
 
+See [cloud account and local tooling setup](docs/cloud-setup.md) for the prerequisite commands and onboarding details.
+
 1. Confirm Azure and AWS account access and create a USD 5 budget alert in each account before provisioning application resources.
 2. Implement the backend, Entra token validation, persistent bookings, and authorized uploads.
 3. Create separate Azure/AWS Terraform stacks plus a documented bootstrap for remote state, budgets, and GitHub OIDC trust.
 4. On pull requests, run application checks and Terraform plans; on merges to `main`, deploy using GitHub OIDC.
 5. Demonstrate the full flow, record costs, and destroy application resources after recording.
 
-No cloud resources have been created by this setup. No manual cloud exceptions currently exist; any later bootstrap/manual exception must be listed and justified here.
+No application cloud resources have been created by this setup. Azure and AWS account signup, provider identity/payment verification, personal MFA enrollment and any default directory automatically created by the provider are manual onboarding prerequisites. They require the account holder's identity/billing interaction before Terraform can authenticate. See [manual account prerequisites](docs/cloud-setup.md#manual-account-prerequisites). No application resources have been created manually; record and justify any additional manual exception here.
 
 ## Costs and submission evidence
 

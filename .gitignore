@@ -3,6 +3,7 @@ node_modules/
 dist/
 .vite/
 .sites-runtime/
+.local-tools/
 *.log
 
 # Local configuration and credentials
