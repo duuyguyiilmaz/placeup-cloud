@@ -1,6 +1,6 @@
 # AWS Terraform stack
 
-Status: planned; no Terraform code or AWS resources have been created.
+Status: application stack planned. The existing account budget is managed separately in `../bootstrap/aws/`.
 
 This stack will provision the backend and event-processing infrastructure:
 

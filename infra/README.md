@@ -1,11 +1,14 @@
 # Infrastructure as code
 
-Status: directory structure only; no Terraform resources or cloud environments exist yet.
+Status: budget and remote-state bootstrap code is implemented. Application infrastructure has not been deployed.
+
+- `bootstrap/azure/`: the Azure 5 USD monthly budget and shared private Azure Blob state-storage prerequisites.
+- `bootstrap/aws/`: the AWS 5 USD monthly budget. Its remote state uses a separate key in the same Azure container.
 
 - `azure/`: frontend hosting, Entra configuration, GitHub OIDC trust and Azure budget resources.
 - `aws/`: API, database, private object storage, event-driven function, secrets vault, GitHub OIDC trust and AWS budget resources.
 
-Each provider will have a separate Terraform stack with remote state. Remote-state storage, budget alerts and the initial OIDC trust require a documented bootstrap before application deployment. That implementation will be added during the cloud phase.
+Each provider has a separate bootstrap stack. See [the bootstrap sequence](bootstrap/README.md) for the initial temporary local execution and migration to remote state. Provider lock files pin the validated providers. GitHub OIDC identities and the application stacks remain future work.
 
 Before creating application resources, configure a USD 5 budget alert on each account. Use free offers/student credits and keep the complete project under USD 30. Add deployment, bootstrap and destroy instructions once tested. Any resource created manually must be listed and justified in the root README.
 

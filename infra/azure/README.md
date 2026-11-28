@@ -1,6 +1,6 @@
 # Azure Terraform stack
 
-Status: planned; no Terraform code or Azure resources have been created.
+Status: application stack planned. Budget and remote-state prerequisites are managed separately in `../bootstrap/azure/`.
 
 This stack will provision the Azure frontend hosting and supporting identity/access resources. The frontend will call the backend hosted on AWS.
 

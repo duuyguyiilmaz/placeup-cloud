@@ -16,9 +16,13 @@ This repository currently contains the local React frontend, not a deployed mult
 - Reservations use Istanbul dates/times and last only for the current tab session. Refreshing or signing out resets all demo data. No real venue is booked and no payment is collected.
 - Accessible native dialogs, keyboard focus indicators, and mobile layouts.
 - GitHub Actions installs dependencies, runs reservation-rule tests, and builds the frontend for pull requests and pushes to `main`.
+- Azure and AWS local CLI sign-in have been verified. Both accounts now have a Terraform-managed monthly 5 USD budget with actual/forecast email notifications.
+- `infra/bootstrap/` contains the budget and private Azure Blob remote-state setup. Account/email inputs and temporary credentials stay outside source control.
+- Bootstrap is partially applied: both budgets exist, but Azure rejected state storage in West Europe. Remote-state migration is pending an eligible storage region; see [execution status](infra/bootstrap/README.md#execution-status--2026-11-28). Temporary local bootstrap state is ignored and must be preserved until migration.
+- A separate GitHub Actions workflow checks Terraform formatting and validates both bootstrap stacks without cloud credentials.
 - `frontend/prototype.html` is preserved unchanged as the original design and flow reference. It is not the production entry point.
 
-Microsoft Entra sign-in, real persistent reservations, the API, database, uploads, GA4, Terraform, remote state, cloud OIDC and deployment are **not implemented yet**. Frontend route guards are for navigation only; the backend must enforce real authentication, authorization and booking constraints. The current workflow tests/builds the frontend; it does not create cloud resources or deploy.
+Microsoft Entra application sign-in, real persistent reservations, the API, database, uploads, GA4, application infrastructure, GitHub OIDC and application deployment are **not implemented yet**. Frontend route guards are for navigation only; the backend must enforce real authentication, authorization and booking constraints. The workflows currently test/build the frontend and statically validate bootstrap Terraform. PR plans and merge deployments will be added when GitHub OIDC identities and application stacks are ready.
 
 ## Run locally
 
@@ -78,15 +82,17 @@ placeup-cloud/
 ├── backend/               API implementation will go here
 ├── lambda/                Upload-triggered image processor will go here
 ├── infra/
+│   ├── bootstrap/          Budget alerts and shared remote-state prerequisites
 │   ├── azure/             Azure Terraform stack will go here
 │   └── aws/               AWS Terraform stack will go here
+├── docs/                  Tooling, authentication and bootstrap guidance
 ├── .github/
 │   └── workflows/         GitHub Actions; kept at the repository root
 ├── README.md
 └── .gitignore
 ```
 
-The assignment requires application code, Terraform and GitHub Actions in the same repository; it does not mandate exact directory names. `backend/`, `lambda/` and the two cloud stack directories currently contain README files describing their intended responsibilities, not working services or Terraform resources. Remote-state/budget/OIDC bootstrap code and deployment evidence will be added during the cloud implementation. GitHub Actions uses `frontend/` as its working directory and `frontend/package-lock.json` for dependency caching.
+The assignment requires application code, Terraform and GitHub Actions in the same repository; it does not mandate exact directory names. `backend/`, `lambda/`, `infra/azure/` and `infra/aws/` are still application-stack placeholders. The implemented prerequisite stacks are in `infra/bootstrap/azure/` and `infra/bootstrap/aws/`; see their [bootstrap and migration instructions](infra/bootstrap/README.md). GitHub Actions uses `frontend/` for frontend checks and the respective bootstrap directories for Terraform validation.
 
 ## Planned multi-cloud architecture
 
@@ -120,11 +126,11 @@ See [cloud account and local tooling setup](docs/cloud-setup.md) for the prerequ
 4. On pull requests, run application checks and Terraform plans; on merges to `main`, deploy using GitHub OIDC.
 5. Demonstrate the full flow, record costs, and destroy application resources after recording.
 
-No application cloud resources have been created by this setup. Azure and AWS account signup, provider identity/payment verification, personal MFA enrollment and any default directory automatically created by the provider are manual onboarding prerequisites. They require the account holder's identity/billing interaction before Terraform can authenticate. See [manual account prerequisites](docs/cloud-setup.md#manual-account-prerequisites). No application resources have been created manually; record and justify any additional manual exception here.
+Azure and AWS account signup, provider identity/payment verification, personal MFA enrollment and any default directory automatically created by the provider are manual onboarding prerequisites. They require the account holder's identity/billing interaction before Terraform can authenticate. See [manual account prerequisites](docs/cloud-setup.md#manual-account-prerequisites). Budget alerts and state-storage prerequisites are managed with Terraform. Application hosting, API and database resources have not been deployed. No application resources have been created manually; record and justify any additional manual exception here.
 
 ## Costs and submission evidence
 
-Local development does not provision cloud resources. Cloud costs have not yet been estimated from the selected regions and account free-tier/student-credit eligibility. The full project must remain under USD 30; budget alerts notify about spending but do not guarantee a hard spending cap.
+Running the local frontend alone does not provision cloud resources. Bootstrap infrastructure uses account-wide budget notifications and a Standard LRS storage account for small Terraform state files, with no VM, NAT gateway or always-on compute. The complete application's usage-based cost estimate and actual billing evidence are still pending. The full project must remain under USD 30; budget alerts notify about spending but do not guarantee a hard spending cap. The displayed Azure signup credit is not an actual-cost screenshot.
 
 Before submission, add:
 
