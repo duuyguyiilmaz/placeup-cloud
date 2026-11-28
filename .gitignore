@@ -1,3 +1,4 @@
+# Generated files in any component directory, including frontend/
 node_modules/
 dist/
 .vite/

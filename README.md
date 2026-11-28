@@ -16,15 +16,16 @@ This repository currently contains the local React frontend, not a deployed mult
 - Reservations use Istanbul dates/times and last only for the current tab session. Refreshing or signing out resets all demo data. No real venue is booked and no payment is collected.
 - Accessible native dialogs, keyboard focus indicators, and mobile layouts.
 - GitHub Actions installs dependencies, runs reservation-rule tests, and builds the frontend for pull requests and pushes to `main`.
-- `prototype.html` is preserved unchanged as the original design and flow reference. It is not the production entry point.
+- `frontend/prototype.html` is preserved unchanged as the original design and flow reference. It is not the production entry point.
 
 Microsoft Entra sign-in, real persistent reservations, the API, database, uploads, GA4, Terraform, remote state, cloud OIDC and deployment are **not implemented yet**. Frontend route guards are for navigation only; the backend must enforce real authentication, authorization and booking constraints. The current workflow tests/builds the frontend; it does not create cloud resources or deploy.
 
 ## Run locally
 
-Use Node.js 24 LTS and npm. From this folder in Windows PowerShell:
+Use Node.js 24 LTS and npm. From the repository root in Windows PowerShell:
 
 ```powershell
+cd frontend
 npm.cmd ci
 npm.cmd run dev
 ```
@@ -32,7 +33,9 @@ npm.cmd run dev
 Open the Local URL printed by Vite, normally <http://127.0.0.1:5173>.
 `npm.cmd` avoids the PowerShell script execution restriction without changing Windows security settings.
 Leave the terminal running while working; press `Ctrl+C` to stop the server.
-On macOS/Linux, use `npm` in place of `npm.cmd`.
+On macOS/Linux, use `npm` in place of `npm.cmd`. The build, preview and test commands below are also run from `frontend/`.
+
+Alternatively, start the frontend directly from the repository root with `npm.cmd --prefix frontend run dev`.
 
 Build and preview the production frontend:
 
@@ -58,27 +61,32 @@ To try the local reservation flow:
 
 For tomorrow's sample availability, Common Ground at 10:00 and The Green Room at 12:00 are busy. Actual confirmed demo reservations also block their own place/date/time until cancelled.
 
-The production files are written to `dist/`. The original HTML prototype is not included in that output.
+The production files are written to `frontend/dist/`. The original HTML prototype is not included in that output.
 
 ## Project layout
 
 ```text
-src/
-  main.jsx                 React entry point
-  App.jsx                  Navigation, discovery, and demo session state
-  components/              Shared icons and place cards
-  pages/                   Sign-in, reservation form, profile and booking history
-  lib/reservations.js      Reservation validation and availability rules
-  data/places.js           Temporary sample data
-  styles.css               Responsive styles
-public/
-  images/                  Photos extracted from the original prototype
-prototype.html             Original prototype, preserved
-.github/workflows/         Frontend CI
-tests/                     Reservation-rule tests
+placeup-cloud/
+├── frontend/              React application and its npm package
+│   ├── src/               Pages, components, styles and reservation rules
+│   ├── public/            Original prototype photographs and favicon
+│   ├── tests/             Reservation-rule tests
+│   ├── prototype.html     Original prototype, preserved
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
+├── backend/               API implementation will go here
+├── lambda/                Upload-triggered image processor will go here
+├── infra/
+│   ├── azure/             Azure Terraform stack will go here
+│   └── aws/               AWS Terraform stack will go here
+├── .github/
+│   └── workflows/         GitHub Actions; kept at the repository root
+├── README.md
+└── .gitignore
 ```
 
-The assignment requires application code, Terraform and GitHub Actions in the same repository; it does not mandate exact directory names. As the backend and cloud work is implemented, the repository will also contain `backend/` for the API, `functions/` for the upload-triggered function, `infra/azure/` and `infra/aws/` for separate Terraform stacks, `infra/bootstrap/` for remote state/budgets/OIDC bootstrap, and `docs/` for diagrams, cost evidence and demo materials. These future directories are not implemented cloud resources.
+The assignment requires application code, Terraform and GitHub Actions in the same repository; it does not mandate exact directory names. `backend/`, `lambda/` and the two cloud stack directories currently contain README files describing their intended responsibilities, not working services or Terraform resources. Remote-state/budget/OIDC bootstrap code and deployment evidence will be added during the cloud implementation. GitHub Actions uses `frontend/` as its working directory and `frontend/package-lock.json` for dependency caching.
 
 ## Planned multi-cloud architecture
 
