@@ -1,0 +1,38 @@
+node_modules/
+dist/
+.vite/
+.sites-runtime/
+*.log
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.aws/
+.azure/
+.codex/
+.agents/
+*.pem
+*.key
+
+# Terraform state and plans can contain sensitive values
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+*.tfvars
+*.tfvars.json
+!*.example.tfvars
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+coverage/
