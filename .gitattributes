@@ -5,5 +5,8 @@
 *.css text eol=lf
 *.html text eol=lf
 *.yml text eol=lf
+*.tf text eol=lf
+*.tfvars text eol=lf
+*.hcl text eol=lf
 *.md text eol=lf
 *.jpg binary

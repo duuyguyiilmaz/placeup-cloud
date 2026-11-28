@@ -10,6 +10,7 @@ dist/
 .env
 .env.*
 !.env.example
+backend.local.hcl
 .aws/
 .azure/
 .codex/

@@ -18,7 +18,7 @@ This repository currently contains the local React frontend, not a deployed mult
 - GitHub Actions installs dependencies, runs reservation-rule tests, and builds the frontend for pull requests and pushes to `main`.
 - Azure and AWS local CLI sign-in have been verified. Both accounts now have a Terraform-managed monthly 5 USD budget with actual/forecast email notifications.
 - `infra/bootstrap/` contains the budget and private Azure Blob remote-state setup. Account/email inputs and temporary credentials stay outside source control.
-- Bootstrap is partially applied: both budgets exist, but Azure rejected state storage in West Europe. Remote-state migration is pending an eligible storage region; see [execution status](infra/bootstrap/README.md#execution-status--2026-11-28). Temporary local bootstrap state is ignored and must be preserved until migration.
+- Bootstrap is applied: both budgets exist and both Terraform bootstrap states are stored remotely in a private Azure Blob container in North Europe. Both canonical stacks returned no-change plans after migration; see [execution status](infra/bootstrap/README.md#execution-status--2026-11-28). Local state backups and private runtime configuration remain ignored.
 - A separate GitHub Actions workflow checks Terraform formatting and validates both bootstrap stacks without cloud credentials.
 - `frontend/prototype.html` is preserved unchanged as the original design and flow reference. It is not the production entry point.
 

@@ -44,7 +44,7 @@ variable "storage_location" {
   description = "A verified region accepting storage for this subscription. Separate from resource-group metadata location."
   validation {
     condition     = !var.enable_remote_state || var.storage_location != null
-    error_message = "Choose a verified eligible storage_location before enabling remote state. West Europe rejected this new subscription."
+    error_message = "Choose a verified eligible storage_location before enabling remote state."
   }
 }
 

@@ -5,10 +5,11 @@ These stacks create account-wide monthly budget alerts first, then the private A
 ## Execution status — 2026-11-28
 
 - Both cloud budgets have been created using Terraform and read back from their cloud APIs: 5 USD/month, three notifications each, and the selected recipient verified.
-- Azure's resource group and `Microsoft.Storage` provider registration have been created by Terraform.
-- The state storage account was rejected by Azure with `RequestDisallowedByAzure`: West Europe is not accepting new customers for this subscription.
-- Private state storage and remote-state migration are **not complete**. Both bootstrap states remain protected by the repository's ignore rules under `.local-tools/bootstrap/azure/terraform.tfstate` and `.local-tools/bootstrap/aws/terraform.tfstate`. Preserve those files; they track the existing budgets/resource group/provider registration.
-- Next: verify an eligible storage region, provide `storage_location`, create the remaining storage/role/container resources, and migrate both states. Changing storage location does not require replacing the existing resource group.
+- Azure's state resource group, `Microsoft.Storage` registration, Standard LRS storage account, private container and storage-scoped Blob Data Contributor assignment were all created with Terraform.
+- The storage account is in **North Europe**. West Europe rejected creation for this new subscription, so storage location was separated from the existing resource group's metadata location. The resource group was preserved without replacement.
+- **Both bootstrap states are now remote** in the private `tfstate` container, under `bootstrap/azure.tfstate` and `bootstrap/aws.tfstate`. Authentication uses Microsoft Entra through Azure CLI; shared-key access and anonymous blob access are disabled, HTTPS is required, and blob versioning/7-day soft-delete are enabled.
+- Backend metadata and remote blob existence were checked. Both canonical stacks returned exit code **0** from `terraform plan -detailed-exitcode`: no pending changes after migration.
+- The old `.local-tools/bootstrap/` state files are ignored backups, not authoritative working copies. Each old directory contains `REMOTE-MIGRATED.txt`. Do not run applies from those directories.
 - No application hosting, API, database or upload resources have been created.
 
 Budget notifications use the account holder's selected email, passed via `TF_VAR_notification_email` at runtime. Do not commit account IDs, email addresses, credentials or state files. Budgets alert at 80% and 100% actual spend and 100% forecast spend; they do not stop resources or cap charges. AWS tracks spend before credits/refunds. Azure uses the subscription billing currency, which must be verified after creation.
@@ -24,6 +25,29 @@ The initial state container cannot exist before the first Terraform execution th
 5. Only after both budgets exist, verify an eligible storage region, set `storage_location` and `enable_remote_state=true` for Azure, and inspect/apply the plan adding the state prerequisites. This is the only bootstrap role assignment; application deployment roles are separate future work. After a partial apply, preserve the temporary state and re-plan; do not replay the stale saved plan.
 6. Copy each temporary local `terraform.tfstate` into the corresponding canonical bootstrap stack, with its provider lock file. Initialize the canonical stacks with `terraform init -migrate-state`, specifying the created storage account/container and keys `bootstrap/azure.tfstate` and `bootstrap/aws.tfstate`.
 7. Verify that both remote blobs exist, run a no-change plan from the canonical stacks, and stop using the temporary working copies. Local state/backup files remain ignored and must never be committed.
+
+## Normal use after this bootstrap
+
+Use the canonical `infra/bootstrap/azure/` and `infra/bootstrap/aws/` directories. Each has an ignored `backend.local.hcl` and `terraform.auto.tfvars.json` containing non-credential backend/account/notification inputs. Those files are local to this checkout; example files are committed for reference. Supply your own account/address and check regional availability when setting up a different environment.
+
+From the appropriate stack directory:
+
+```powershell
+terraform init '-backend-config=backend.local.hcl'
+terraform plan '-input=false'
+```
+
+Azure CLI must be signed into the state-storage tenant. For the AWS provider, a current temporary AWS authentication context is also required. If the provider SDK does not resolve the CLI login session, populate only the current process environment without printing or writing the credential values:
+
+```powershell
+$temporaryAwsCredentials = aws configure export-credentials --profile placeup --format process | ConvertFrom-Json
+$env:AWS_ACCESS_KEY_ID = $temporaryAwsCredentials.AccessKeyId
+$env:AWS_SECRET_ACCESS_KEY = $temporaryAwsCredentials.SecretAccessKey
+$env:AWS_SESSION_TOKEN = $temporaryAwsCredentials.SessionToken
+terraform plan '-input=false'
+```
+
+Never paste credential values into source files, app settings, chat or terminal command arguments. GitHub will use OIDC roles when CI/CD deployment is implemented.
 
 Required provider registrations must already exist before their resources can be created. Verify Microsoft.Consumption and Microsoft.Storage registration; record any registration/bootstrap exception and manage any new registration with Terraform.
 

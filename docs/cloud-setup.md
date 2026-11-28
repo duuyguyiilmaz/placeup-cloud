@@ -1,6 +1,6 @@
 # Local cloud tooling and account setup
 
-Application infrastructure has not been deployed. Local Azure/AWS authentication and the two Terraform-managed 5 USD monthly budgets have been verified. Complete remote-state bootstrap before provisioning application resources.
+Application infrastructure has not been deployed. Local Azure/AWS authentication, the two Terraform-managed 5 USD monthly budgets and both remote bootstrap states have been verified.
 
 ## Tooling
 
@@ -56,7 +56,7 @@ Before application infrastructure is created, configure a USD 5 alert in each pr
 
 Budget resources are managed with Terraform under [infra/bootstrap](../infra/bootstrap/README.md). Both monthly amounts, notification rules and selected recipient were read back from the cloud APIs after creation. Azure's billing profile currency was verified as USD. Remote-state storage uses the documented bootstrap/migration sequence. GitHub OIDC trust remains to be implemented. Do not run `terraform apply` until the selected account, notification destination and planned resources have been reviewed.
 
-Remote-state bootstrap is currently pending Azure storage-region eligibility: the first storage creation attempt in West Europe was rejected for this new subscription. Preserve the ignored local bootstrap states and re-plan with a verified `storage_location` before continuing. The resource group's metadata location can remain unchanged.
+Remote-state bootstrap completed in North Europe after West Europe rejected this new subscription. The existing resource group was preserved. Azure and AWS states are separate private blobs; both canonical stacks produced no-change plans after migration. Use the canonical directories and their ignored runtime configuration, not the old local bootstrap working copies. See [normal use after bootstrap](../infra/bootstrap/README.md#normal-use-after-this-bootstrap).
 
 ## Manual account prerequisites
 
