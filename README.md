@@ -5,16 +5,20 @@ The frontend keeps the original prototype's green and cream palette and photogra
 
 ## Current status
 
-This repository currently contains the first local React frontend milestone, not a deployed multi-cloud application.
+This repository currently contains the local React frontend, not a deployed multi-cloud application.
 
 - React + Vite with a responsive discovery page.
 - Six sample places, name/neighborhood search, activity filters, and place-detail dialogs.
-- Favorites held in browser memory for the current visit; refreshing resets them.
+- A sign-in screen with an explicitly labeled local demo account. Microsoft sign-in remains disabled until Entra is configured.
+- Profile editing and favorites, held in browser memory for the current demo session.
+- Reservation form, date/capacity/availability validation, review dialog, final confirmation, reservation history, cancellation confirmation, and booking again.
+- Saving a place or opening protected account/booking screens prompts sign-in; the demo then resumes the requested action.
+- Reservations use Istanbul dates/times and last only for the current tab session. Refreshing or signing out resets all demo data. No real venue is booked and no payment is collected.
 - Accessible native dialogs, keyboard focus indicators, and mobile layouts.
-- GitHub Actions installs dependencies and builds the frontend for pull requests and pushes to `main`.
+- GitHub Actions installs dependencies, runs reservation-rule tests, and builds the frontend for pull requests and pushes to `main`.
 - `prototype.html` is preserved unchanged as the original design and flow reference. It is not the production entry point.
 
-Microsoft Entra sign-in, real reservations, the API, database, uploads, GA4, Terraform, remote state, cloud OIDC and deployment are **not implemented yet**. The current workflow only builds the frontend; it does not create cloud resources or deploy.
+Microsoft Entra sign-in, real persistent reservations, the API, database, uploads, GA4, Terraform, remote state, cloud OIDC and deployment are **not implemented yet**. Frontend route guards are for navigation only; the backend must enforce real authentication, authorization and booking constraints. The current workflow tests/builds the frontend; it does not create cloud resources or deploy.
 
 ## Run locally
 
@@ -37,6 +41,23 @@ npm.cmd run build
 npm.cmd run preview
 ```
 
+Run the reservation-rule tests:
+
+```powershell
+npm.cmd test
+```
+
+To try the local reservation flow:
+
+1. Open The Green Room or Common Ground from the discovery page and select **Reserve a meeting space**.
+2. Choose **Try the demo account** if prompted. This is not Microsoft authentication.
+3. Choose a date, an available one-hour slot, and a valid number of participants.
+4. Open the review dialog. **Back to edit** or closing the dialog preserves the form without creating a booking.
+5. Select **Confirm demo reservation** to create a booking and open **My reservations**.
+6. Cancel using the confirmation dialog. The cancelled slot becomes available again.
+
+For tomorrow's sample availability, Common Ground at 10:00 and The Green Room at 12:00 are busy. Actual confirmed demo reservations also block their own place/date/time until cancelled.
+
 The production files are written to `dist/`. The original HTML prototype is not included in that output.
 
 ## Project layout
@@ -44,15 +65,20 @@ The production files are written to `dist/`. The original HTML prototype is not 
 ```text
 src/
   main.jsx                 React entry point
-  App.jsx                  Discovery, search, favorites, and details
+  App.jsx                  Navigation, discovery, and demo session state
   components/              Shared icons and place cards
+  pages/                   Sign-in, reservation form, profile and booking history
+  lib/reservations.js      Reservation validation and availability rules
   data/places.js           Temporary sample data
   styles.css               Responsive styles
 public/
   images/                  Photos extracted from the original prototype
 prototype.html             Original prototype, preserved
 .github/workflows/         Frontend CI
+tests/                     Reservation-rule tests
 ```
+
+The assignment requires application code, Terraform and GitHub Actions in the same repository; it does not mandate exact directory names. As the backend and cloud work is implemented, the repository will also contain `backend/` for the API, `functions/` for the upload-triggered function, `infra/azure/` and `infra/aws/` for separate Terraform stacks, `infra/bootstrap/` for remote state/budgets/OIDC bootstrap, and `docs/` for diagrams, cost evidence and demo materials. These future directories are not implemented cloud resources.
 
 ## Planned multi-cloud architecture
 
