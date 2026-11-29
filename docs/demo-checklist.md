@@ -19,6 +19,8 @@ Use the live [PlaceUp site](https://yellow-forest-0a632340f.6.azurestaticapps.ne
 
 Sign in to cloud consoles before recording so passwords and MFA are not captured. Show vault metadata instead of its value. The video must remain at most ten minutes.
 
+To prepare a clean reservation list, cancel unwanted test reservations, then choose **Clear cancelled history**, review the selected count and confirm **Yes, clear history**. This permanently removes only the selected cancelled history; active reservations stay. The account holder verified on 2026-11-29 that cleared records remained absent after a page refresh. Create the demonstration reservation during recording so persistence and cancellation can be shown clearly.
+
 ## Required evidence
 
 - Live application URL: recorded above.
