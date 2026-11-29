@@ -8,4 +8,4 @@ Terraform generates the 64-character key using the AWS provider's ephemeral rand
 
 Automated verification passed against the actual vault: a synthetic confirmation matched the stored key/version, changing its contents changed the signature, and notes/key were excluded. An in-memory inspection of Terraform state confirmed `has_secret_string_wo=true` with empty secret value fields; no key was printed or saved. Unit tests also cover ownership, runtime caching and recovery after a temporary lookup error.
 
-The frontend's **Download confirmation** action is published. Account-holder download verification is still pending. This JSON feature is for project demonstration and does not collect payment or contact a real venue.
+The frontend's **Download confirmation** action is published. On 2026-11-29 the account holder confirmed that the file downloaded successfully from a confirmed reservation on the live site. This JSON feature is for project demonstration and does not collect payment or contact a real venue.

@@ -1,6 +1,6 @@
 # Entra sign-in and persistent API
 
-The frontend is live at <https://yellow-forest-0a632340f.6.azurestaticapps.net>. Terraform manages Entra/Free-tier hosting in `infra/azure/` and the AWS API, database, private photo processing and runtime secret in `infra/aws/`. The separate `infra/ci/` bootstrap manages GitHub OIDC identities. Each stack has its own private Azure Blob state key. PR plans and actual main-merge deployment are verified. GA4 is configured and deployed; account-holder Realtime verification is pending.
+The frontend is live at <https://yellow-forest-0a632340f.6.azurestaticapps.net>. Terraform manages Entra/Free-tier hosting in `infra/azure/` and the AWS API, database, private photo processing and runtime secret in `infra/aws/`. The separate `infra/ci/` bootstrap manages GitHub OIDC identities. Each stack has its own private Azure Blob state key. PR plans and actual main-merge deployment are verified. GA4 is configured and deployed; the account holder verified both custom events in Realtime and the signed-confirmation download on 2026-11-29.
 
 ## Authentication design
 

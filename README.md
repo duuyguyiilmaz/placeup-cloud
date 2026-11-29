@@ -24,7 +24,7 @@ Live app: <https://yellow-forest-0a632340f.6.azurestaticapps.net>. Sign-in is li
 - GitHub Actions also runs backend token/ownership/booking tests and checks Terraform formatting/validation for both bootstrap and both application stacks without cloud credentials.
 - `frontend/prototype.html` is preserved unchanged as the original design and flow reference. It is not the production entry point.
 
-Azure Free-tier hosting, private S3 uploads, a separate S3-triggered thumbnail Lambda, and the runtime Secrets Manager signing key are deployed. The account holder verified upload, generated preview and persistence after refresh on the live site; see [photo checks](docs/photos.md) and [runtime secrets](docs/secrets.md). GitHub OIDC PR plans and actual main-merge deployment are verified; see [successful runs](docs/ci-cd.md). GA4 is configured and published; actual Realtime event verification is pending. On 2026-11-29, the account holder also verified local sign-in/sign-out, persistent reservations/cancellation, and live Azure sign-in with existing reservations. Submission still needs analytics verification, fresh cost screenshots, team details and the demo recording.
+Azure Free-tier hosting, private S3 uploads, a separate S3-triggered thumbnail Lambda, and the runtime Secrets Manager signing key are deployed. The account holder verified upload, generated preview and persistence after refresh on the live site; see [photo checks](docs/photos.md) and [runtime secrets](docs/secrets.md). GitHub OIDC PR plans and actual main-merge deployment are verified; see [successful runs](docs/ci-cd.md). GA4 is configured and published; the account holder verified both custom events in Realtime. On 2026-11-29, the account holder also verified local sign-in/sign-out, persistent reservations/cancellation, live Azure sign-in with existing reservations, and the signed-confirmation download. Submission still needs fresh cost screenshots, team details and the demo recording.
 
 ## Run locally
 
@@ -119,9 +119,9 @@ flowchart LR
 
 Azure hosts the browser frontend; it calls the backend hosted on AWS. AWS provides the API, persistent data, private file storage, and upload-triggered function. Entra ID handles sign-in. The confirmation-signing key lives in Secrets Manager and is read at runtime; it is excluded from source, plaintext app settings and Terraform state.
 
-Implemented custom events: `reservation_created` and `photo_uploaded`, emitted only after successful real operations and visitor opt-in. The supplied measurement ID is deployed; real-time reception evidence is pending. Custom parameters exclude identities, notes, filenames, booking references and signed URLs.
+Implemented custom events: `reservation_created` and `photo_uploaded`, emitted only after successful real operations and visitor opt-in. The supplied measurement ID is deployed; the account holder verified both events in Realtime on 2026-11-29. Custom parameters exclude identities, notes, filenames, booking references and signed URLs.
 
-GA4 account/property/web-stream setup is handled manually in the account holder's Google session. The supplied measurement ID is configured and deployed. Event code and deployment configuration are in this repository; see [activation and verification](docs/analytics.md). Actual Realtime reception remains pending until the account holder verifies the events.
+GA4 account/property/web-stream setup is handled manually in the account holder's Google session. The supplied measurement ID is configured and deployed. Event code, deployment configuration and actual Realtime verification are documented in [activation and verification](docs/analytics.md). uBlock Origin Lite initially blocked analytics; both events appeared after the account holder disabled filtering for the demo site.
 
 ## Cloud deployment roadmap
 

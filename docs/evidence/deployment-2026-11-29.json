@@ -35,17 +35,21 @@
     "azure",
     "aws"
   ],
-  "ga4_status": "reservation_created verified in account-holder Realtime screenshot (count 1) after disabling uBlock Origin Lite for this site; photo_uploaded verification pending.",
+  "signed_confirmation_download": {
+    "verified": true,
+    "verification_source": "Account-holder confirmed the Download confirmation file downloaded on 2026-11-29"
+  },
+  "ga4_status": "Both reservation_created and photo_uploaded verified in account-holder Realtime after disabling uBlock Origin Lite for this site.",
   "ga4_activation": {
     "run_url": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46270975423",
     "conclusion": "success",
     "measurement_id_present_in_live_bundle": true,
     "analytics_excluded_from_microsoft_callback": true,
-    "realtime_events_verified": false,
+    "realtime_events_verified": true,
     "reservation_created_verified": true,
     "reservation_created_observed_count": 1,
-    "photo_uploaded_verified": false,
-    "verification_source": "Account-holder screenshots supplied in this conversation on 2026-11-29",
+    "photo_uploaded_verified": true,
+    "verification_source": "Account-holder reservation screenshot and subsequent photo-event confirmation in this conversation on 2026-11-29",
     "diagnostics_deployment_url": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46273112888"
   }
 }
