@@ -1,6 +1,6 @@
 # PlaceUp
 
-An Istanbul place-discovery and booking application for a multi-cloud course project.
+An Istanbul meeting-space booking application for a multi-cloud course project.
 The frontend keeps the original prototype's green and cream palette and photographs.
 
 ## Current status
@@ -9,14 +9,14 @@ The React frontend is live on Azure Static Web Apps and connects to Terraform-ma
 
 Live app: <https://yellow-forest-0a632340f.6.azurestaticapps.net>. Sign-in is limited to members of the project's Microsoft directory.
 
-- React + Vite with a responsive discovery page.
-- Six sample places, name/neighborhood search, activity filters, and place-detail dialogs.
-- Microsoft Entra sign-in using MSAL authorization code + PKCE; API Gateway and Lambda validate API access tokens. Without cloud configuration, an explicitly labeled browser-only demo remains available.
-- Profile editing, favorites and reservations persist in DynamoDB for Microsoft users; the fallback demo stores data only in memory.
+- React + Vite with three main screens: **Places**, **My reservations** and **My photos**.
+- Two reservable sample venues, with a direct **Reserve** action on each card. Duplicate discovery/search pages, marketing panels, ratings and favorites were removed to keep the cloud demonstration focused.
+- Microsoft Entra sign-in using MSAL authorization code + PKCE; API Gateway and Lambda validate API access tokens. Protected screens require Microsoft sign-in; there is no browser-only demo login.
+- Reservations and photo metadata persist in DynamoDB; original photos and generated previews are private S3 objects.
 - Reservation form, date/capacity/availability validation, review dialog, final confirmation, reservation history, cancellation confirmation, and booking again.
 - Clear cancelled reservation history after an explicit confirmation, in batches of up to 100 selected records. Backend transactions restrict deletion to the signed-in owner's cancelled records and preserve confirmed reservations and slot locks.
 - Clear profile photos after confirmation, removing selected private S3 originals, thumbnails and their stored versions. Owner-scoped deletion guards prevent delayed upload events from restoring removed photos; the daily upload quota is retained.
-- Saving a place or opening protected account/booking screens prompts sign-in and resumes the requested action afterward.
+- Opening a protected reservation/photo screen prompts sign-in and resumes the requested destination afterward.
 - Reservations use Istanbul dates/times. Real API writes enforce booking constraints and atomically lock a room/date/time; cancellation releases the matching lock. No real venue is booked and no payment is collected.
 - Accessible native dialogs, keyboard focus indicators, and mobile layouts.
 - GitHub Actions installs dependencies, runs reservation-rule tests, and builds the frontend for pull requests and pushes to `main`.
@@ -60,16 +60,7 @@ npm.cmd test
 
 For Microsoft sign-in and persistent reservations, follow [application setup](docs/application-setup.md). Configure public values in an ignored `frontend/.env.local`, restart Vite and choose **Continue with Microsoft**. The app is single-tenant; use an account belonging to the configured directory.
 
-Without cloud configuration, to try the browser-only demo flow:
-
-1. Open The Green Room or Common Ground from the discovery page and select **Reserve a meeting space**.
-2. Choose **Try the demo account** if prompted. This is not Microsoft authentication.
-3. Choose a date, an available one-hour slot, and a valid number of participants.
-4. Open the review dialog. **Back to edit** or closing the dialog preserves the form without creating a booking.
-5. Select **Confirm demo reservation** to create a booking and open **My reservations**.
-6. Cancel using the confirmation dialog. The cancelled slot becomes available again.
-
-For tomorrow's simulated demo availability, Common Ground at 10:00 and The Green Room at 12:00 are busy. The configured Microsoft/API flow reads actual occupied slots from DynamoDB instead.
+For the demonstration, open **Places**, select **Reserve**, sign in with Microsoft if prompted, choose a future date/time and participants, then choose **Review reservation → Confirm reservation**. **My reservations** provides refresh-persistent bookings, confirmation downloads, cancellation and cancelled-history clearing. **My photos** provides upload, generated previews and permanent photo clearing. Availability comes from the deployed API. Microsoft configuration is required for these real operations.
 
 The production files are written to `frontend/dist/`. The original HTML prototype is not included in that output.
 
@@ -110,7 +101,7 @@ flowchart LR
     User[Browser] --> Frontend[Azure Static Web Apps\nReact frontend]
     User --> Entra[Microsoft Entra ID\nUser sign-in]
     Frontend --> API[AWS API Gateway + Lambda\nEntra access-token validation]
-    API --> DB[(AWS DynamoDB\nPlaces, favorites, bookings)]
+    API --> DB[(AWS DynamoDB\nProfiles, bookings, photo metadata)]
     API --> Secrets[AWS Secrets Manager\nBooking-document signing key]
     User -->|Authorized short-lived upload URL| Storage[(Private AWS S3\nOriginal images)]
     Storage -->|Object-created event| Processor[AWS Lambda\nImage thumbnail processing]

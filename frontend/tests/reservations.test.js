@@ -40,7 +40,7 @@ test('participants must be whole numbers within the room capacity', () => {
 });
 
 test('places without a reservable meeting space cannot be booked', () => {
-  const cafe = places.find(item => item.id === 2);
+  const cafe = { id: 2, bookable: false, capacity: 6 };
   assert.match(validateReservation({ ...draft, placeId: cafe.id }, cafe, [], now), /reservable/);
   assert.match(validateReservation(draft, places[0], [], now), /reservable/);
 });

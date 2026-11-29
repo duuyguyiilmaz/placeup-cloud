@@ -159,6 +159,18 @@
 .success-notice { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 12px; }
 .success-notice > .icon { margin-top: 1px; }
 
+/* Compact layout for the three main application screens. */
+.auth-form { max-width: 480px; margin: 20px auto; padding: 32px; }
+.auth-form h1 { font-size: 2.3rem; }
+.auth-form .form-error { margin-top: 16px; }
+.reservation-heading { margin-bottom: 26px; }
+.reservation-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 22px; }
+.reservation-toolbar .booking-tabs { margin-bottom: 0; }
+.account-main .reservation-card { grid-template-columns: 1fr; }
+.account-main .reservation-card-footer { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center; }
+.photo-panel { margin-top: 0; max-width: none; }
+.photo-panel h2 { font-family: inherit; font-size: 1.3rem; font-weight: 600; }
+
 @media (max-width: 1100px) {
   .booking-layout { grid-template-columns: minmax(0, 1fr) 310px; gap: 22px; }
   .reservation-form { padding: 24px; }

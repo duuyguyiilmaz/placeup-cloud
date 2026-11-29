@@ -35,8 +35,8 @@ try {
   assert.equal((await freshStore.listBookings(owners[loser])).length, 1);
   assert.deepEqual(await freshStore.busyTimes(placeId, '2099-12-31'), ['17:00']);
   await freshStore.clearCancelledBookings(owners[winner], [records[winner].id]);
-  await freshStore.updateProfile(owners[winner], { name: 'Integration test', favorites: [1, 3] });
-  assert.deepEqual((await freshStore.getProfile(owners[winner])).favorites, [1, 3]);
+  await freshStore.updateProfile(owners[winner], { name: 'Integration test' });
+  assert.equal((await freshStore.getProfile(owners[winner])).name, 'Integration test');
   console.log('PASS: persistent reads, atomic competing bookings, owner isolation, cancellation, rebooking, safe cancelled-history clearing and profile persistence.');
 } finally {
   const keys = [

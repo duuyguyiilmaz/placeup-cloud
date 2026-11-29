@@ -8,7 +8,7 @@ Use the live [PlaceUp site](https://yellow-forest-0a632340f.6.azurestaticapps.ne
 | --- | --- |
 | 00:00-00:40 | Project purpose and Azure frontend / AWS backend architecture |
 | 00:40-02:10 | Microsoft sign-in, create reservation, refresh to prove persistence, cancel and show the reopened slot |
-| 02:10-03:30 | Profile photo upload, processing state, generated preview, refresh |
+| 02:10-03:30 | My photos: upload, processing state, generated preview, refresh |
 | 03:30-04:20 | Private S3 access, upload-only event prefix, separate Lambda and DynamoDB processing record |
 | 04:20-05:10 | Secrets Manager metadata and runtime secret ARN, then download a signed reservation confirmation; do not reveal the secret value |
 | 05:10-06:00 | Allow usage statistics, trigger a real reservation/upload, show both custom event names in GA4 Realtime |
@@ -21,7 +21,9 @@ Sign in to cloud consoles before recording so passwords and MFA are not captured
 
 To prepare a clean reservation list, cancel unwanted test reservations, then choose **Clear cancelled history**, review the selected count and confirm **Yes, clear history**. This permanently removes only the selected cancelled history; active reservations stay. The account holder verified on 2026-11-29 that cleared records remained absent after a page refresh. Create the demonstration reservation during recording so persistence and cancellation can be shown clearly.
 
-For a clean photo panel, use **My profile → My place photos → Clear photos → Yes, clear photos** and refresh. The account holder verified persistent removal on 2026-11-29. Wait for any in-progress preview before clearing. Photo deletion does not reset the ten daily upload authorizations; keep an upload available for the recording.
+For a clean photo panel, use **My photos → Clear photos → Yes, clear photos** and refresh. The account holder verified persistent removal on 2026-11-29. Wait for any in-progress preview before clearing. Photo deletion does not reset the ten daily upload authorizations; keep an upload available for the recording.
+
+The simplified frontend uses only three main destinations: **Places**, **My reservations** and **My photos**. Sign-in/sign-out is in the header. Start on Places and choose Reserve directly on either venue. Favorites, separate discovery/search pages, profile editing and the local demo login are no longer part of the demonstration.
 
 ## Required evidence
 

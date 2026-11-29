@@ -105,3 +105,19 @@ test('history clearing rejects malformed, duplicate and oversized selections', a
     assert.equal((await app('alice')(request('POST', '/reservations/clear-cancelled', { ids }))).statusCode, 400);
   }
 });
+
+test('account responses omit retired favorites and favorite-only writes are rejected', async () => {
+  let updates = 0;
+  const app = createApp({ authenticate: async () => ({ id: 'alice', name: 'Alice' }), store: {
+    async getProfile() { return { name: 'Alice', favorites: [1, 3] }; },
+    async updateProfile(_, changes) { updates++; return { ...changes, favorites: [1, 3] }; },
+  } });
+  const profile = JSON.parse((await app(request('GET', '/me'))).body);
+  assert.equal(profile.user.name, 'Alice');
+  assert.equal(Object.hasOwn(profile, 'favorites'), false);
+  assert.equal((await app(request('PATCH', '/me', { favorites: [1] }))).statusCode, 400);
+  assert.equal(updates, 0);
+  const updated = await app(request('PATCH', '/me', { name: 'Alice Updated' }));
+  assert.equal(updated.statusCode, 200);
+  assert.equal(Object.hasOwn(JSON.parse(updated.body), 'favorites'), false);
+});

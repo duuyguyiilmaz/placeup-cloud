@@ -32,7 +32,7 @@ export function createApp({ authenticate, store, photos, receipts, now = () => n
       if (method === 'POST' && path === '/photos/clear') return response(200, await photos.clear(identity.id, bodyOf(event)));
       if (method === 'GET' && path === '/me') {
         const profile = await store.getProfile(identity.id);
-        return response(200, { user: { id: identity.id, name: profile?.name || identity.name, mode: 'microsoft' }, favorites: profile?.favorites ?? [] });
+        return response(200, { user: { id: identity.id, name: profile?.name || identity.name, mode: 'microsoft' } });
       }
       if (method === 'PATCH' && path === '/me') {
         const input = bodyOf(event);
@@ -41,13 +41,9 @@ export function createApp({ authenticate, store, photos, receipts, now = () => n
           if (typeof input.name !== 'string' || !input.name.trim() || input.name.trim().length > 60) throw new HttpError(400, 'Enter a display name of 1 to 60 characters.');
           changes.name = input.name.trim();
         }
-        if (Object.hasOwn(input, 'favorites')) {
-          if (!Array.isArray(input.favorites) || input.favorites.length > 6 || input.favorites.some(id => !Number.isInteger(id) || id < 1 || id > 6)) throw new HttpError(400, 'Choose valid favorite places.');
-          changes.favorites = [...new Set(input.favorites)];
-        }
         if (!Object.keys(changes).length) throw new HttpError(400, 'No profile changes supplied.');
         const profile = await store.updateProfile(identity.id, changes);
-        return response(200, { user: { id: identity.id, name: profile.name || identity.name, mode: 'microsoft' }, favorites: profile.favorites ?? [] });
+        return response(200, { user: { id: identity.id, name: profile.name || identity.name, mode: 'microsoft' } });
       }
       if (method === 'GET' && path === '/reservations') return response(200, { bookings: await store.listBookings(identity.id) });
       if (method === 'POST' && path === '/reservations/clear-cancelled') {

@@ -110,8 +110,8 @@ export default function PhotoPanel({ places }) {
   }
 
   return <section className="surface photo-panel" aria-labelledby="photos-heading">
-    <div className="photo-panel-heading"><div><p className="eyebrow">Your moments</p><h2 id="photos-heading">My place photos</h2></div><div className="photo-panel-actions"><button className="text-button" type="button" disabled={busy || loading} onClick={refresh}>Refresh photos</button>{photos.length > 0 && <button className="button button-light button-small" type="button" disabled={busy || loading} onClick={requestClear}>Clear photos ({photos.length})</button>}</div></div>
-    <p className="section-description">Keep a little memory of your favorite place. Photos are private to your account and kept for 7 days.</p>
+    <div className="photo-panel-heading"><h2 id="photos-heading">Photo uploads</h2><div className="photo-panel-actions"><button className="text-button" type="button" disabled={busy || loading} onClick={refresh}>Refresh photos</button>{photos.length > 0 && <button className="button button-light button-small" type="button" disabled={busy || loading} onClick={requestClear}>Clear photos ({photos.length})</button>}</div></div>
+    <p className="section-description">Photos are private to your account and automatically expire after 7 days.</p>
     <form className="photo-upload-form" onSubmit={upload}>
       <label className="field" htmlFor="photo-place">Place<select id="photo-place" value={placeId} onChange={event => setPlaceId(Number(event.target.value))} disabled={busy}>{places.map(place => <option key={place.id} value={place.id}>{place.name}</option>)}</select></label>
       <label className="field" htmlFor="photo-file">Photo<input ref={input} id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={event => setFile(event.target.files?.[0] ?? null)} required /><small>JPEG, PNG or WebP · up to 5 MB and 20 megapixels · 10 uploads per day</small></label>

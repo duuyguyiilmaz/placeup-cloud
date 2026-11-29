@@ -4,7 +4,7 @@ The frontend is live at <https://yellow-forest-0a632340f.6.azurestaticapps.net>.
 
 ## Authentication design
 
-The SPA uses Microsoft's MSAL Browser library with authorization code + PKCE and a tenant-specific authority. It requests the API's `api://<api-client-id>/access_as_user` scope. Only access tokens go to AWS. Session storage retains the Microsoft session across reloads in the same tab; profile, favorites and bookings live in DynamoDB. Signing out clears the session's visible account data, not the persisted records.
+The SPA uses Microsoft's MSAL Browser library with authorization code + PKCE and a tenant-specific authority. It requests the API's `api://<api-client-id>/access_as_user` scope. Only access tokens go to AWS. Session storage retains the Microsoft session across reloads in the same tab; account records and bookings live in DynamoDB. Signing out clears the session's visible account data, not the persisted records. The simplified UI has Places, My reservations and My photos; protected destinations resume after sign-in. Favorites and browser-only demo login were retired, and account API responses no longer expose favorites.
 
 MSAL v5 popup/silent flows use the bundled `/auth-redirect.html` bridge, served from the same origin. Exact callback URLs are registered by Terraform; the bridge has no analytics and is served with `Cache-Control: no-store`. The production Azure hosting configuration is prepared in `frontend/public/staticwebapp.config.json`.
 
