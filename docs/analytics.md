@@ -1,6 +1,8 @@
 # GA4 custom events
 
-On 2026-11-29 the account holder supplied the GA4 web-stream measurement ID. It is configured in the ignored local environment and the public GitHub Actions variable, and the [successful activation deployment](https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46270975423) published it. A live HTTPS check confirmed the expected ID and both event names in the compiled app and the exclusion of Analytics from the Microsoft callback. Actual event reception in the account-holder Realtime report is still pending verification.
+On 2026-11-29 the account holder supplied the GA4 web-stream measurement ID. It is configured in the ignored local environment and the public GitHub Actions variable, and the [successful activation deployment](https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46270975423) published it. A live HTTPS check confirmed the expected ID and both event names in the compiled app and the exclusion of Analytics from the Microsoft callback. The account holder's Realtime screenshot now confirms `reservation_created` with event count 1. Actual `photo_uploaded` reception remains pending.
+
+The [diagnostics deployment](https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46273112888) passed checks and published the optional panel. Initially it showed permission granted, script loaded and a reservation event queued without a callback. After the account holder set uBlock Origin Lite to **No filtering** for this site and made a new reservation, screenshots showed both the Google tag callback and the actual Realtime event. This isolates the observed issue to browser filtering; do not bypass visitors' blockers or consent settings in application code.
 
 ## Account-holder setup
 
