@@ -135,14 +135,15 @@ Azure and AWS account signup, provider identity/payment verification, personal M
 
 ## Costs and submission evidence
 
-Running the local frontend alone does not provision cloud resources. Bootstrap infrastructure uses account-wide budget notifications and a Standard LRS storage account for small Terraform state files, with no VM, NAT gateway or always-on compute. The complete application's usage-based cost estimate and actual billing evidence are still pending. The full project must remain under USD 30; budget alerts notify about spending but do not guarantee a hard spending cap. The displayed Azure signup credit is not an actual-cost screenshot.
+The [region/usage planning estimate and actual API-reported costs](docs/costs.md) are documented, with a sanitized billing snapshot. Fresh provider-console screenshots remain pending. The architecture has no VM, NAT gateway or provisioned concurrency. The full project must remain under USD 30; budget alerts notify but do not cap charges. Current-month data is preliminary and signup credit is not actual-cost evidence.
 
 Before submission, add:
 
-- A region- and usage-based cost estimate and a screenshot of actual cloud costs.
-- Verified deployment instructions and the live application URL.
+- Fresh provider-console screenshots of actual costs.
 - A demonstration video link, at most 10 minutes, showing the working application, upload-triggered function, GA4 real-time custom event, Terraform, CI/CD, secrets vault, and costs.
 - Each team member's name and contribution.
+
+Use the [timed recording and submission checklist](docs/demo-checklist.md) to collect the remaining evidence.
 
 ## Repository hygiene
 
