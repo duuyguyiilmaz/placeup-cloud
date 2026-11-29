@@ -9,6 +9,7 @@ import { createDraft, validateReservation } from './lib/reservations.js';
 import { api } from './lib/api.js';
 import { cloudConfigured, microsoftSignIn, microsoftSignOut, restoreMicrosoftSession } from './lib/auth.js';
 import AnalyticsConsent from './components/AnalyticsConsent.jsx';
+import AnalyticsDiagnostics from './components/AnalyticsDiagnostics.jsx';
 import { analyticsConfigured, track } from './lib/analytics.js';
 
 const protectedPages = new Set(['favorites', 'profile', 'reservations', 'reserve']);
@@ -248,6 +249,7 @@ export default function App() {
         </div>
       </header>
 
+      <AnalyticsDiagnostics />
       <main id="main-content" className={`content ${page === 'login' ? 'content-auth' : ''}`} ref={main} tabIndex="-1">
         {operationError && <p className="form-error" role="alert">{operationError}</p>}
         {authError && page !== 'login' && <p className="form-error" role="alert">{authError} <a href="#login">Go to sign-in</a></p>}

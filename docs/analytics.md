@@ -23,4 +23,6 @@ Custom parameters exclude names, email, notes, booking references, dates, origin
 
 ## Required actual verification
 
+If custom events are missing, open the same production site with `?analytics-check=1` before its hash route. The optional **Analytics connection check** panel shows the deployed measurement ID, the current statistics choice, script load/error state and up to ten custom-event attempts in this tab's memory. It records only the two allowlisted event names and status text; it does not create test events or store identities, parameters or history. A Google tag callback can also run on timeout and is **not** evidence of Google receipt. The ordinary site hides the panel and does not attach diagnostic callbacks. Check the panel before repeating operations to avoid unnecessary reservations or uploads.
+
 On the published app, opt in, sign in with Microsoft and create a real sample reservation, then upload a valid small photo. In the corresponding property's **Realtime** report, verify both exact event names. Save screenshots and show this during the demo video. Unit tests and seeing the tag in a built file do not prove Google received an event. General instructions: [GA4 events](https://developers.google.com/analytics/devguides/collection/ga4/events), [Google consent setup](https://developers.google.com/tag-platform/security/guides/consent).

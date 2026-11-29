@@ -147,6 +147,12 @@
 .analytics-banner h2 { font-family: inherit; font-size: 1.1rem; font-weight: 600; }
 .analytics-banner p { margin: 12px 0 18px; color: var(--muted); font-size: .875rem; line-height: 1.6; }
 .analytics-banner > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.analytics-diagnostics { margin: 20px auto; padding: 24px; width: min(900px, calc(100% - 32px)); overflow-wrap: anywhere; }
+.analytics-diagnostics h2 { font-family: inherit; font-size: 1.2rem; font-weight: 600; }
+.analytics-diagnostics dl { display: flex; flex-wrap: wrap; gap: 20px; }
+.analytics-diagnostics dt { font-weight: 600; }
+.analytics-diagnostics dd { margin: 6px 0 0; }
+.analytics-diagnostics p, .analytics-diagnostics li { font-size: .9rem; line-height: 1.6; margin-top: 8px; }
 .success-notice { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 12px; }
 .success-notice > .icon { margin-top: 1px; }
 
