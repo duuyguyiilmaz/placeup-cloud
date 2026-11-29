@@ -14,12 +14,33 @@
     "url": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46269265191",
     "event": "push",
     "conclusion": "success",
-    "oidc_clouds": ["Azure", "AWS"],
+    "oidc_clouds": [
+      "Azure",
+      "AWS"
+    ],
     "terraform_apply_and_frontend_publish": true,
     "public_hosting_auth_and_cors_checks": true,
     "post_deployment_s3_event_pipeline_smoke": true
   },
-  "unit_tests": { "backend": 15, "processor": 5, "frontend": 12, "total": 32 },
-  "terraform_stacks_validated": ["bootstrap/azure", "bootstrap/aws", "ci", "azure", "aws"],
-  "ga4_status": "Event/consent code implemented; measurement ID and real-time verification await the account holder."
+  "unit_tests": {
+    "backend": 15,
+    "processor": 5,
+    "frontend": 12,
+    "total": 32
+  },
+  "terraform_stacks_validated": [
+    "bootstrap/azure",
+    "bootstrap/aws",
+    "ci",
+    "azure",
+    "aws"
+  ],
+  "ga4_status": "Measurement ID configured and published; account-holder Realtime event verification pending.",
+  "ga4_activation": {
+    "run_url": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46270975423",
+    "conclusion": "success",
+    "measurement_id_present_in_live_bundle": true,
+    "analytics_excluded_from_microsoft_callback": true,
+    "realtime_events_verified": false
+  }
 }

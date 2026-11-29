@@ -23,7 +23,7 @@ Sign in to cloud consoles before recording so passwords and MFA are not captured
 
 - Live application URL: recorded above.
 - Actual PR-plan and main-deployment run URLs: verified in [CI/CD evidence](ci-cd.md).
-- GA4 measurement ID configured and both real-time event names verified: pending.
+- GA4 measurement ID configured and published; both Realtime event names: pending account-holder verification.
 - Actual cost API snapshot: [available](evidence/costs-2026-11-29.json); fresh console screenshots: pending.
 - Final video URL: pending account-holder recording/upload.
 - Team member names and individual contributions: pending account-holder details; do not invent names.

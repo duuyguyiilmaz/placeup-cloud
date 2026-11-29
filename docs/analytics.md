@@ -1,6 +1,6 @@
 # GA4 custom events
 
-Event/consent code is implemented and tested. The GA4 property measurement ID and actual Realtime event verification are still pending account-holder setup; no Google measurement tag loads while the ID is absent.
+On 2026-11-29 the account holder supplied the GA4 web-stream measurement ID. It is configured in the ignored local environment and the public GitHub Actions variable, and the [successful activation deployment](https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46270975423) published it. A live HTTPS check confirmed the expected ID and both event names in the compiled app and the exclusion of Analytics from the Microsoft callback. Actual event reception in the account-holder Realtime report is still pending verification.
 
 ## Account-holder setup
 

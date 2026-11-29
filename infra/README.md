@@ -1,6 +1,6 @@
 # Infrastructure as code
 
-Budget/remote-state bootstrap is applied and verified. Deployed stacks provide Entra registrations, Free-tier Azure hosting, the AWS API/database, private photos/event processing, runtime Secrets Manager and GitHub OIDC identities. PR cloud plans and actual main-merge deployment are verified. GA4 activation remains pending.
+Budget/remote-state bootstrap is applied and verified. Deployed stacks provide Entra registrations, Free-tier Azure hosting, the AWS API/database, private photos/event processing, runtime Secrets Manager and GitHub OIDC identities. PR cloud plans and actual main-merge deployment are verified. GA4 is configured and deployed; actual Realtime event evidence is pending.
 
 - `bootstrap/azure/`: the Azure 5 USD monthly budget and shared private Azure Blob state-storage prerequisites.
 - `bootstrap/aws/`: the AWS 5 USD monthly budget. Its remote state uses a separate key in the same Azure container.
