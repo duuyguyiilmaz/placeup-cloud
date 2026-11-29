@@ -7,6 +7,16 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 export function createPhotoStore(tableName, client = DynamoDBDocumentClient.from(new DynamoDBClient({}))) {
   if (!tableName) throw new Error('TABLE_NAME is required.');
+  async function transact(transaction) {
+    for (let attempt = 0; ; attempt++) {
+      try { return await client.send(transaction); }
+      catch (error) {
+        const conflict = error.name === 'TransactionConflictException' || error.CancellationReasons?.some(reason => reason.Code === 'TransactionConflict');
+        if (!conflict || attempt === 3) throw error;
+        await delay(50 * 2 ** attempt + Math.floor(Math.random() * 30));
+      }
+    }
+  }
   return {
     async create(owner, photo, date) {
       try {
@@ -20,14 +30,7 @@ export function createPhotoStore(tableName, client = DynamoDBDocumentClient.from
             ExpressionAttributeValues: { ':expiry': Math.floor(date.getTime() / 1000) + 172800, ':one': 1, ':limit': DAILY_UPLOAD_LIMIT },
           } },
         ] });
-        for (let attempt = 0; ; attempt++) {
-          try { await client.send(transaction); break; }
-          catch (error) {
-            const conflict = error.name === 'TransactionConflictException' || error.CancellationReasons?.some(reason => reason.Code === 'TransactionConflict');
-            if (!conflict || attempt === 3) throw error;
-            await delay(50 * 2 ** attempt + Math.floor(Math.random() * 30));
-          }
-        }
+        await transact(transaction);
       } catch (error) {
         if (error.name === 'TransactionCanceledException' && error.CancellationReasons?.[1]?.Code === 'ConditionalCheckFailed') throw new HttpError(429, 'You can upload up to 10 photos per day. Please try again tomorrow.');
         throw error;
@@ -45,10 +48,25 @@ export function createPhotoStore(tableName, client = DynamoDBDocumentClient.from
         photos.push(...(result.Items ?? []));
         cursor = result.LastEvaluatedKey;
       } while (cursor);
-      return photos.filter(photo => photo.expiresAt > date.getTime() / 1000).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 30);
+      return photos.filter(photo => photo.status !== 'deleted' && photo.expiresAt > date.getTime() / 1000).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 30);
     },
     async get(owner, id) {
       return (await client.send(new GetCommand({ TableName: tableName, Key: photoKey(owner, id), ConsistentRead: true }))).Item;
+    },
+    async markDeleted(owner, ids, date) {
+      if (!ids.length) return;
+      const transaction = new TransactWriteCommand({ ClientRequestToken: randomUUID(), TransactItems: ids.map(id => ({ Update: {
+        TableName: tableName, Key: photoKey(owner, id),
+        UpdateExpression: 'SET #status = :deleted, deletedAt = :date',
+        ConditionExpression: 'attribute_exists(pk) AND #status <> :processing',
+        ExpressionAttributeNames: { '#status': 'status' },
+        ExpressionAttributeValues: { ':deleted': 'deleted', ':processing': 'processing', ':date': date.toISOString() },
+      } })) });
+      try { await transact(transaction); }
+      catch (error) {
+        if (error.name === 'TransactionCanceledException' && error.CancellationReasons?.some(reason => reason.Code === 'ConditionalCheckFailed')) throw new HttpError(409, 'A photo is still processing. Wait for its preview, then try clearing photos again.');
+        throw error;
+      }
     },
     async claim(owner, id, objectKey, version, date) {
       try {

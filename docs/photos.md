@@ -12,6 +12,8 @@
 
 `GET /photos` returns up to 30 unexpired records from the authenticated owner's partition. Ready entries include five-minute signed preview URLs. Object keys use a SHA-256 identity digest and generated IDs; original filenames, names and email addresses are excluded.
 
+**Clear photos** in the profile opens an explicit confirmation for the displayed selection (up to 30). Authenticated `POST /photos/clear` accepts only generated photo IDs, derives ownership from the token, marks the owner's records deleted and removes all versions/delete markers of each exact original and thumbnail key from private S3. Processing records reject the deletion transaction so an in-flight thumbnail cannot be recreated after cleanup; wait for the preview and retry. Short-lived deletion markers remain in DynamoDB until their existing TTL to reject delayed/replayed upload events. They are excluded from lists. The worker deletes the immutable source version of any replay for a deleted photo. Partial storage failures can be retried with the same selection. Quota records and other users' photos are untouched; deletion does not replenish the ten daily upload authorizations.
+
 The versioned bucket blocks public access, enforces TLS, uses bucket-owner-enforced ownership and AES256 encryption. CORS allows only the configured local and production origins. Current images expire after seven days, noncurrent versions after one day. DynamoDB TTL is asynchronous; the API filters expired photos itself. Profiles and reservations have no expiry attribute.
 
 ## Processing

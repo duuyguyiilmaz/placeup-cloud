@@ -60,6 +60,38 @@ try {
   }
   await assert.rejects(photos.createUpload(userId, { placeId: 3, contentType: 'image/png', size: bytes.length }), error => error.status === 429);
   console.log('OK: the real DynamoDB transaction enforces the daily upload limit');
+
+  const pendingId = created[1];
+  assert.equal(await store.claim(owner, pendingId, `uploads/${owner}/${pendingId}`, 'isolated-processing-version', new Date()), true);
+  await assert.rejects(store.markDeleted(owner, [pendingId], new Date()), error => error.status === 409);
+  await store.finish(owner, pendingId, 'isolated-processing-version', { status: 'failed' });
+  await photos.clear(`other-user:${randomUUID()}`, { ids: [result.photo.id] });
+  assert.equal((await photos.list(userId)).length, 10);
+  await photos.clear(userId, { ids: created });
+  assert.deepEqual(await photos.list(userId), []);
+  for (const key of [`uploads/${owner}/${result.photo.id}`, `thumbnails/${owner}/${result.photo.id}.webp`]) {
+    const versions = await client.send(new ListObjectVersionsCommand({ Bucket: bucket, Prefix: key }));
+    assert.equal([...(versions.Versions ?? []), ...(versions.DeleteMarkers ?? [])].filter(item => item.Key === key).length, 0);
+  }
+  assert.equal((await fetch(listed.thumbnailUrl, { signal: AbortSignal.timeout(30_000) })).status, 404);
+  await assert.rejects(photos.createUpload(userId, { placeId: 3, contentType: 'image/png', size: bytes.length }), error => error.status === 429);
+  await photos.clear(userId, { ids: created });
+  console.log('OK: processing-race protection, owner isolation, version removal and retry safety; clearing does not reset quota');
+
+  const replay = new FormData();
+  Object.entries(result.upload.fields).forEach(([key, value]) => replay.append(key, value));
+  replay.append('file', new Blob([bytes], { type: 'image/png' }), 'synthetic-replay.png');
+  assert.equal((await fetch(result.upload.url, { method: 'POST', body: replay, signal: AbortSignal.timeout(30_000) })).status, 204);
+  let remaining;
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const versions = await client.send(new ListObjectVersionsCommand({ Bucket: bucket, Prefix: photo.objectKey }));
+    remaining = (versions.Versions ?? []).filter(item => item.Key === photo.objectKey).length;
+    if (!remaining) break;
+    await delay(2000);
+  }
+  assert.equal(remaining, 0, 'The deployed worker must clean up a replayed upload for a deleted photo.');
+  assert.deepEqual(await photos.list(userId), []);
+  console.log('OK: actual S3 event removes a replayed upload without restoring a deleted photo');
 } finally {
   // Only generated test partitions and exact object keys are eligible for cleanup.
   assert.ok(userId.startsWith('isolated-photo-smoke:'));

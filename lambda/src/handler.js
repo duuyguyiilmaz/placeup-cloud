@@ -1,4 +1,4 @@
-import { S3Client, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, GetObjectCommand, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { createPhotoStore } from '../../backend/src/photo-store.js';
 import { createProcessor } from './processor.js';
 
@@ -12,5 +12,9 @@ export const handler = createProcessor({
   },
   async writeObject(Key, Body) {
     await client.send(new PutObjectCommand({ Bucket: bucket, Key, Body, ContentType: 'image/webp', CacheControl: 'private, max-age=300', ServerSideEncryption: 'AES256' }));
+  },
+  async deleteObject(Key, VersionId) {
+    if (!VersionId) throw new Error('ImmutablePhotoVersionRequired');
+    await client.send(new DeleteObjectCommand({ Bucket: bucket, Key, VersionId }));
   },
 });

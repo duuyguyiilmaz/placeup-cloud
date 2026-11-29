@@ -69,7 +69,9 @@ resource "aws_iam_role_policy" "api_photos" {
     Version = "2012-10-17"
     Statement = [
       { Effect = "Allow", Action = ["s3:PutObject"], Resource = "${aws_s3_bucket.photos.arn}/uploads/*" },
-      { Effect = "Allow", Action = ["s3:GetObject"], Resource = "${aws_s3_bucket.photos.arn}/thumbnails/*" }
+      { Effect = "Allow", Action = ["s3:GetObject"], Resource = "${aws_s3_bucket.photos.arn}/thumbnails/*" },
+      { Effect = "Allow", Action = ["s3:DeleteObjectVersion"], Resource = ["${aws_s3_bucket.photos.arn}/uploads/*", "${aws_s3_bucket.photos.arn}/thumbnails/*"] },
+      { Effect = "Allow", Action = ["s3:ListBucketVersions"], Resource = aws_s3_bucket.photos.arn, Condition = { StringLike = { "s3:prefix" = ["uploads/*", "thumbnails/*"] } } }
     ]
   })
 }
@@ -101,6 +103,7 @@ resource "aws_iam_role_policy" "photos" {
     Statement = [
       { Effect = "Allow", Action = ["s3:GetObjectVersion"], Resource = "${aws_s3_bucket.photos.arn}/uploads/*" },
       { Effect = "Allow", Action = ["s3:PutObject"], Resource = "${aws_s3_bucket.photos.arn}/thumbnails/*" },
+      { Effect = "Allow", Action = ["s3:DeleteObjectVersion"], Resource = "${aws_s3_bucket.photos.arn}/uploads/*" },
       { Effect = "Allow", Action = ["dynamodb:GetItem", "dynamodb:UpdateItem"], Resource = aws_dynamodb_table.app.arn, Condition = { "ForAllValues:StringLike" = { "dynamodb:LeadingKeys" = ["PHOTOS#*"] } } },
       { Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents"], Resource = "${aws_cloudwatch_log_group.photos.arn}:*" },
       { Effect = "Allow", Action = ["sqs:SendMessage"], Resource = aws_sqs_queue.photo_failures.arn }

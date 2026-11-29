@@ -15,6 +15,7 @@ function fixture({ data = bytes, failRead = false } = {}) {
   const record = { status: 'awaiting_upload', size: data.length, contentType: 'image/png' };
   const reads = [];
   const writes = [];
+  const deletions = [];
   const handler = createProcessor({ bucket: 'test-photos', store: {
     async claim(_, __, ___, version) {
       if (record.status !== 'awaiting_upload' && !(record.status === 'processing' && record.sourceVersion === version)) return false;
@@ -27,8 +28,8 @@ function fixture({ data = bytes, failRead = false } = {}) {
     reads.push({ key, version });
     if (failRead) throw new Error('Transient S3 failure');
     return data;
-  }, async writeObject(key, data) { writes.push({ key, data }); } });
-  return { handler, record, reads, writes };
+  }, async writeObject(key, data) { writes.push({ key, data }); }, async deleteObject(key, version) { deletions.push({ key, version }); } });
+  return { handler, record, reads, writes, deletions };
 }
 
 test('actual PNG becomes a smaller WebP; the exact immutable source version is used', async () => {
@@ -77,4 +78,19 @@ test('transient storage failures are thrown so Lambda retries the original versi
   await assert.rejects(handler(event()), /Transient S3 failure/);
   assert.equal(record.status, 'processing');
   assert.equal(writes.length, 0);
+});
+
+test('delayed or replayed uploads for deleted photos remove only their immutable source version', async () => {
+  const { handler, record, reads, writes, deletions } = fixture();
+  record.status = 'deleted';
+  await handler(event());
+  assert.deepEqual(deletions, [{ key, version: 'immutable-version-1' }]);
+  assert.equal(reads.length, 0);
+  assert.equal(writes.length, 0);
+  assert.equal(record.status, 'deleted');
+});
+
+test('temporary failure deleting a replayed upload is retried by Lambda', async () => {
+  const handler = createProcessor({ bucket: 'test-photos', store: { async claim() { return false; }, async get() { return { status: 'deleted' }; } }, async deleteObject() { throw new Error('Transient delete failure'); } });
+  await assert.rejects(handler(event()), /Transient delete failure/);
 });

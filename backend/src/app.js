@@ -29,6 +29,7 @@ export function createApp({ authenticate, store, photos, receipts, now = () => n
       const identity = await authenticate(headers.authorization ?? headers.Authorization);
       if (method === 'GET' && path === '/photos') return response(200, { photos: await photos.list(identity.id) });
       if (method === 'POST' && path === '/photos') return response(201, await photos.createUpload(identity.id, bodyOf(event)));
+      if (method === 'POST' && path === '/photos/clear') return response(200, await photos.clear(identity.id, bodyOf(event)));
       if (method === 'GET' && path === '/me') {
         const profile = await store.getProfile(identity.id);
         return response(200, { user: { id: identity.id, name: profile?.name || identity.name, mode: 'microsoft' }, favorites: profile?.favorites ?? [] });

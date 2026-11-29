@@ -133,6 +133,8 @@
 .photo-panel { padding: 30px; margin-top: 28px; max-width: 900px; }
 .photo-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .photo-panel-heading .eyebrow { margin-bottom: 8px; }
+.photo-panel-heading { flex-wrap: wrap; }
+.photo-panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .photo-panel h2 { font-size: 1.8rem; }
 .photo-upload-form { display: grid; gap: 18px; margin: 24px 0; }
 .photo-upload-form .button { justify-self: start; }

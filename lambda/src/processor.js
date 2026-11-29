@@ -15,7 +15,7 @@ export async function thumbnail(bytes, expectedContentType) {
   }
 }
 
-export function createProcessor({ bucket, store, readObject, writeObject, now = () => new Date(), processImage = thumbnail }) {
+export function createProcessor({ bucket, store, readObject, writeObject, deleteObject, now = () => new Date(), processImage = thumbnail }) {
   return async event => {
     for (const record of event.Records ?? []) {
       if (record.eventSource !== 'aws:s3' || !record.eventName?.startsWith('ObjectCreated:') || record.s3?.bucket?.name !== bucket) continue;
@@ -24,9 +24,13 @@ export function createProcessor({ bucket, store, readObject, writeObject, now = 
       const match = /^uploads\/([a-f0-9]{64})\/([a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12})$/.exec(key);
       if (!match || !object.versionId) continue;
       const [, owner, id] = match;
-      if (!await store.claim(owner, id, key, object.versionId, now())) continue;
+      if (!await store.claim(owner, id, key, object.versionId, now())) {
+        if ((await store.get(owner, id))?.status === 'deleted') await deleteObject(key, object.versionId);
+        continue;
+      }
       try {
         const photo = await store.get(owner, id);
+        if (photo?.status === 'deleted') { await deleteObject(key, object.versionId); continue; }
         if (!photo || !Number.isSafeInteger(object.size) || object.size !== photo.size || object.size > MAX_PHOTO_BYTES) throw new InvalidPhoto();
         const original = await readObject(key, object.versionId);
         if (original.length !== photo.size) throw new InvalidPhoto();

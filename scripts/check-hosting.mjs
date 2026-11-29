@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { setTimeout as delay } from 'node:timers/promises';
 
 const configFile = new URL('../frontend/.env.local', import.meta.url);
 if (existsSync(configFile)) process.loadEnvFile(fileURLToPath(configFile));
@@ -12,6 +13,7 @@ async function get(url, options) {
   return fetch(url, { signal: AbortSignal.timeout(30_000), ...options });
 }
 
+async function verify() {
 const page = await get(frontend);
 assert.equal(page.status, 200, 'Frontend must return HTTP 200.');
 const html = await page.text();
@@ -55,3 +57,16 @@ const denied = await preflight('https://untrusted.invalid');
 assert.equal(denied.headers.get('access-control-allow-origin'), null, 'Unknown origins must not receive CORS permission.');
 console.log('OK: exact production CORS origin; unknown origin is excluded');
 console.log('Browser sign-in and authenticated reservations still require the account-holder check.');
+}
+
+for (let attempt = 1; ; attempt++) {
+  try { await verify(); break; }
+  catch (error) {
+    // A just-published HTML page and its hashed assets can briefly propagate separately.
+    // Refetch the complete page/asset pair; keep every assertion and fail if it persists.
+    const transientStatus = error.code === 'ERR_ASSERTION' && error.expected === 200 && [404, 502, 503, 504].includes(error.actual);
+    if (!transientStatus || attempt === 6) throw error;
+    console.log(`Waiting for published hosting to settle (${attempt}/6).`);
+    await delay(3000);
+  }
+}

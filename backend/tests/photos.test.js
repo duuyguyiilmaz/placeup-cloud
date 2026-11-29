@@ -13,9 +13,11 @@ function fixture() {
   const client = new S3Client({ region: 'eu-central-1', credentials: { accessKeyId: 'TESTKEY', secretAccessKey: 'test-only-not-a-real-credential' } });
   const photos = createPhotoService({ bucket: 'test-placeup-private', client, now: () => date, store: {
     async create(owner, photo) { records.set(`${owner}/${photo.id}`, photo); },
-    async list(owner) { return [...records].filter(([key]) => key.startsWith(`${owner}/`)).map(([, photo]) => photo); },
+    async list(owner) { return [...records].filter(([key, photo]) => key.startsWith(`${owner}/`) && photo.status !== 'deleted').map(([, photo]) => photo); },
+    async get(owner, id) { return records.get(`${owner}/${id}`); },
+    async markDeleted(owner, ids) { for (const id of ids) records.get(`${owner}/${id}`).status = 'deleted'; },
   } });
-  return { photos, records };
+  return { photos, records, client };
 }
 
 test('signed upload fixes the owner/key, MIME type, expiry and size limit on S3', async () => {
@@ -65,4 +67,65 @@ test('photo API derives ownership from the token and requires authentication for
   const denied = createApp({ authenticate: async () => { throw new HttpError(401, 'Sign in.'); }, store: {}, photos });
   assert.equal((await denied(request('GET'))).statusCode, 401);
   assert.equal((await denied(request('POST', valid))).statusCode, 401);
+  assert.equal((await denied({ ...request('POST', { ids: [] }), rawPath: '/photos/clear' })).statusCode, 401);
+});
+
+test('photo clearing marks deletion first, removes every exact object version and leaves other owners untouched', async () => {
+  const { photos, records, client } = fixture();
+  const alice = await photos.createUpload('alice', valid);
+  const bob = await photos.createUpload('bob', valid);
+  const record = records.get(`${ownerHash('alice')}/${alice.photo.id}`);
+  Object.assign(record, { status: 'ready', objectKey: `uploads/${ownerHash('bob')}/${bob.photo.id}`, thumbnailKey: 'untrusted-stored-key' });
+  const deleted = [];
+  const listed = [];
+  client.send = async command => {
+    assert.equal(record.status, 'deleted');
+    if (command.constructor.name === 'ListObjectVersionsCommand') {
+      const { Prefix: key } = command.input;
+      listed.push(key);
+      if (!command.input.VersionIdMarker) return { IsTruncated: true, NextKeyMarker: key, NextVersionIdMarker: 'page-2', Versions: [{ Key: key, VersionId: 'v1' }, { Key: key + '-not-selected', VersionId: 'foreign' }], DeleteMarkers: [{ Key: key, VersionId: 'marker' }] };
+      return { Versions: [{ Key: key, VersionId: 'v2' }] };
+    }
+    deleted.push(...command.input.Delete.Objects);
+    return {};
+  };
+  const app = createApp({ authenticate: async () => ({ id: 'alice' }), store: {}, photos });
+  const ids = [alice.photo.id, bob.photo.id];
+  const result = await app({ rawPath: '/photos/clear', requestContext: { http: { method: 'POST' } }, body: JSON.stringify({ ids, userId: 'bob', objectKey: record.objectKey }) });
+  assert.equal(result.statusCode, 200);
+  assert.deepEqual(JSON.parse(result.body).removedIds, ids);
+  assert.deepEqual(await photos.list('alice'), []);
+  assert.equal((await photos.list('bob')).length, 1);
+  const expectedKeys = [`uploads/${ownerHash('alice')}/${alice.photo.id}`, `thumbnails/${ownerHash('alice')}/${alice.photo.id}.webp`];
+  assert.deepEqual([...new Set(listed)].sort(), expectedKeys.sort());
+  assert.equal(deleted.length, 6);
+  assert.ok(deleted.every(object => expectedKeys.includes(object.Key) && object.VersionId !== 'foreign'));
+});
+
+test('processing photos are left intact; malformed and oversized clear selections are rejected', async () => {
+  const { photos, records, client } = fixture();
+  const result = await photos.createUpload('alice', valid);
+  const record = records.get(`${ownerHash('alice')}/${result.photo.id}`);
+  record.status = 'processing';
+  client.send = async () => { assert.fail('S3 must not be called'); };
+  await assert.rejects(photos.clear('alice', { ids: [result.photo.id] }), error => error.status === 409);
+  assert.equal(record.status, 'processing');
+  for (const ids of [undefined, [], [result.photo.id, result.photo.id], ['../another-owner'], Array(31).fill(result.photo.id)]) {
+    await assert.rejects(photos.clear('alice', { ids }), error => error.status === 400);
+  }
+});
+
+test('S3 partial failures can be retried using the retained deletion guard', async () => {
+  const { photos, records, client } = fixture();
+  const result = await photos.createUpload('alice', valid);
+  let fail = true;
+  client.send = async command => command.constructor.name === 'ListObjectVersionsCommand'
+    ? { Versions: [{ Key: command.input.Prefix, VersionId: 'version-1' }] }
+    : fail ? { Errors: [{ Code: 'InternalError' }] } : {};
+  const selection = { ids: [result.photo.id] };
+  await assert.rejects(photos.clear('alice', selection), /PhotoStorageDeletionFailed/);
+  assert.equal(records.get(`${ownerHash('alice')}/${result.photo.id}`).status, 'deleted');
+  fail = false;
+  assert.deepEqual(await photos.clear('alice', selection), { removedIds: selection.ids });
+  assert.deepEqual(await photos.list('alice'), []);
 });
