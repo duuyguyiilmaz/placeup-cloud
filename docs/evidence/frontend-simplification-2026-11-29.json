@@ -1,0 +1,17 @@
+{
+  "verified_on": "2026-11-29",
+  "implementation_commit": "4be8984c40ded1f530bc81296cd8af0a987841f4",
+  "deployment_url": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46290308427",
+  "deployment_conclusion": "success",
+  "main_destinations": ["Places", "My reservations", "My photos"],
+  "reservable_venues": 2,
+  "retired_features": ["favorites", "duplicate discovery/search pages", "marketing hero", "ratings and review counts", "profile editing", "local demo login"],
+  "unit_tests": { "backend": 26, "processor": 7, "frontend": 16, "total": 49 },
+  "server_rendered_navigation_and_authentication_gates_verified": true,
+  "published_bundle_features_verified": true,
+  "public_hosting_redirect_api_protection_and_cors_verified": true,
+  "browser_visual_check_completed": false,
+  "browser_visual_check_limitation": "Computer Use stopped because the current Windows browser URL could not be determined reliably; no further UI automation was attempted.",
+  "account_holder_layout_and_reservation_entry_verified": true,
+  "account_holder_verification_source": "Account holder confirmed the three menus, two venues and reservation-form entry worked after refresh on the live site on 2026-11-29"
+}

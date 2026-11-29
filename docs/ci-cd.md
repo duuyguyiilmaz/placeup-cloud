@@ -25,7 +25,7 @@ Verified on 2026-11-29:
 
 - [PR #1](https://github.com/duuyguyiilmaz/placeup-cloud/pull/1) passed all checks. Its [cloud-plan run](https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46268835245) authenticated through OIDC to both clouds, reported no Azure changes, and planned only the two built Lambda package updates on AWS with no resource deletion.
 - The actual merge to `main` triggered [successful plan/apply/frontend deployment](https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46269265191). Published scripts, redirect headers, API protection and production CORS passed. The real S3-to-thumbnail smoke check also passed after this deployment and cleaned its synthetic data.
-- All three package checks and five Terraform validations passed in GitHub. There are 32 unit tests: 15 API, five processor and 12 frontend. The processor workflow checks the packaged Linux sharp runtime.
+- All three package checks and five Terraform validations passed in GitHub. The initial main-merge run had 32 unit tests. The [latest simplified-frontend deployment](https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46290308427) passed 49 tests: 26 API, seven processor and 16 frontend, including server-rendered navigation/authentication-gate checks. The processor workflow checks the packaged Linux sharp runtime.
 
 Application provider lock files include verified Windows/Linux hashes; package verification remains enabled. See [deployment evidence](evidence/deployment-2026-11-29.json).
 
