@@ -24,6 +24,8 @@ backend.local.hcl
 *.tfstate.*
 *.tfplan
 *.plan
+infra/aws/api.zip
+infra/aws/photos.zip
 *.tfvars
 *.tfvars.json
 !*.example.tfvars

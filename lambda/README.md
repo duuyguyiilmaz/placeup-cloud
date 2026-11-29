@@ -1,9 +1,21 @@
-# Upload-triggered image processor
+# S3-triggered photo processor
 
-Status: planned; no function has been implemented or deployed yet.
+Implemented and deployed on 2026-11-29. A synthetic S3 POST triggered the separate Lambda, generated a private 480x320 WebP and updated DynamoDB. The account holder also verified upload, preview and persistence after refresh on the published frontend.
 
-This directory will contain the AWS Lambda function triggered by an S3 object-created event after an authorized image upload.
+The function handles immutable source versions under `uploads/`. It validates actual bytes, rotates the image, strips metadata and writes WebP previews under `thumbnails/`, outside the trigger prefix. Duplicate completed events are ignored. Invalid images become failed records; transient AWS failures are retried, with exhausted failures sent to an encrypted SQS queue. See [photo implementation and verified checks](../docs/photos.md).
 
-The function will generate a thumbnail, write it to private object storage and update the processing status in DynamoDB. Original uploads and generated outputs will be separated so generated thumbnails do not trigger a processing loop.
+## Build
 
-The event trigger, IAM permissions, private storage and function deployment will be defined by Terraform in `../infra/aws/`. This event-driven function is separate from the HTTP API in `../backend/`.
+From the repository root (use `npm` on Linux):
+
+```powershell
+npm.cmd --prefix backend ci
+npm.cmd --prefix lambda ci
+npm.cmd --prefix lambda test
+npm.cmd --prefix lambda run build
+npm.cmd --prefix lambda/dist ci --omit=dev --include=optional --os=linux --cpu=x64 --libc=glibc --ignore-scripts
+```
+
+The final command installs the locked Linux x64/glibc sharp runtime even when building on Windows. Terraform archives `lambda/dist/`; do not rebuild between plan and apply. `runtime-package-lock.json` pins the separate production runtime. Never deploy the development Windows sharp binary.
+
+The opt-in `scripts/smoke-photos.mjs` uses temporary AWS credentials, `AWS_REGION`, `SMOKE_TABLE_NAME`, `SMOKE_PHOTO_BUCKET`, and optional `SMOKE_FRONTEND_ORIGIN`. It uploads a synthetic image, waits for the actual S3-triggered worker, checks ownership/privacy/quota, and cleans only its generated test records and exact object versions.

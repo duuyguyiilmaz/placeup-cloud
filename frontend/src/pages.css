@@ -129,6 +129,24 @@
 .booking-note { font-size: .875rem; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; margin-top: 12px; }
 .reservation-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 17px; font-size: .875rem; }
 .account-demo-note { margin-top: 23px; }
+.photo-panel { padding: 30px; margin-top: 28px; max-width: 900px; }
+.photo-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.photo-panel-heading .eyebrow { margin-bottom: 8px; }
+.photo-panel h2 { font-size: 1.8rem; }
+.photo-upload-form { display: grid; gap: 18px; margin: 24px 0; }
+.photo-upload-form .button { justify-self: start; }
+.field select { width: 100%; min-width: 0; border: 1px solid #cfd9c7; background: white; border-radius: 6px; padding: 13px 14px; color: #354f3c; font: inherit; font-weight: 400; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; margin-top: 20px; }
+.photo-card { border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+.photo-card > img, .photo-placeholder { display: block; width: 100%; height: 180px; object-fit: contain; background: #f2f5ec; }
+.photo-placeholder { display: grid; place-items: center; color: var(--muted); font-size: .875rem; }
+.photo-card > div:last-child { padding: 15px; }
+.photo-card strong { font-size: .875rem; }
+.photo-card p { color: var(--muted); font-size: .8rem; line-height: 1.5; margin-top: 8px; }
+.analytics-banner { position: fixed; bottom: 20px; right: 20px; z-index: 10; width: min(420px, calc(100% - 40px)); padding: 24px; box-shadow: 0 8px 30px #203a2c24; }
+.analytics-banner h2 { font-family: inherit; font-size: 1.1rem; font-weight: 600; }
+.analytics-banner p { margin: 12px 0 18px; color: var(--muted); font-size: .875rem; line-height: 1.6; }
+.analytics-banner > div { display: flex; flex-wrap: wrap; gap: 10px; }
 .success-notice { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 12px; }
 .success-notice > .icon { margin-top: 1px; }
 

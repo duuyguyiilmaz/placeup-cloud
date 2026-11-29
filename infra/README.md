@@ -1,14 +1,15 @@
 # Infrastructure as code
 
-Status: budget and remote-state bootstrap is applied and verified. Application infrastructure has not been deployed.
+Budget/remote-state bootstrap is applied and verified. Deployed stacks provide Entra registrations, Free-tier Azure hosting, the AWS API/database, private photos/event processing, runtime Secrets Manager and GitHub OIDC identities. GA4 activation and the first full CI/CD verification remain in progress.
 
 - `bootstrap/azure/`: the Azure 5 USD monthly budget and shared private Azure Blob state-storage prerequisites.
 - `bootstrap/aws/`: the AWS 5 USD monthly budget. Its remote state uses a separate key in the same Azure container.
 
-- `azure/`: frontend hosting, Entra configuration, GitHub OIDC trust and Azure budget resources.
-- `aws/`: API, database, private object storage, event-driven function, secrets vault, GitHub OIDC trust and AWS budget resources.
+- `ci/`: separate local bootstrap for GitHub OIDC trust and scoped cloud deployment permissions.
+- `azure/`: Entra registrations/service principals, scope/pre-authorization, and Free-tier hosting with its exact callback.
+- `aws/`: authenticated API, database, private versioned photo storage, S3-triggered processor/failure queue, runtime signing secret and scoped runtime roles.
 
-Each provider has a separate bootstrap stack and a separate state key in the private Azure Blob backend. See [the bootstrap sequence and verified status](bootstrap/README.md) for the initial temporary local execution and completed migration. Provider lock files pin the validated providers. GitHub OIDC identities and the application stacks remain future work.
+Each stack has its own state key in the private Azure Blob backend. See [bootstrap](bootstrap/README.md), [application setup](../docs/application-setup.md), and [CI/CD](../docs/ci-cd.md). Provider lock files pin the validated providers.
 
 Before creating application resources, configure a USD 5 budget alert on each account. Use free offers/student credits and keep the complete project under USD 30. Add deployment, bootstrap and destroy instructions once tested. Any resource created manually must be listed and justified in the root README.
 

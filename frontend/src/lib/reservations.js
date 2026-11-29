@@ -36,19 +36,19 @@ export function formatDate(date) {
   }).format(new Date(`${date}T12:00:00Z`));
 }
 
-export function isSlotAvailable(draft, bookings, now = new Date()) {
+export function isSlotAvailable(draft, bookings, now = new Date(), simulate = true) {
   if (!isCalendarDate(draft.date) || !TIME_SLOTS.includes(draft.time)) return false;
   const startsAt = new Date(`${draft.date}T${draft.time}:00+03:00`);
   if (!Number.isFinite(startsAt.getTime()) || startsAt <= now) return false;
   // A small set of sample busy slots makes the local availability state visible.
-  const sampleBusy = draft.date === nextDay(istanbulDate(now)) &&
+  const sampleBusy = simulate && draft.date === nextDay(istanbulDate(now)) &&
     ((draft.placeId === 3 && draft.time === '10:00') || (draft.placeId === 1 && draft.time === '12:00'));
   if (sampleBusy) return false;
   return !bookings.some(booking => booking.status === 'confirmed' &&
     booking.placeId === draft.placeId && booking.date === draft.date && booking.time === draft.time);
 }
 
-export function validateReservation(draft, place, bookings, now = new Date()) {
+export function validateReservation(draft, place, bookings, now = new Date(), simulate = true) {
   if (!place?.bookable || draft.placeId !== place.id) return 'Choose a place with a reservable meeting space.';
   if (!isCalendarDate(draft.date)) return 'Choose a valid date.';
   if (draft.date < istanbulDate(now)) return 'Choose today or a future date.';
@@ -57,7 +57,7 @@ export function validateReservation(draft, place, bookings, now = new Date()) {
     return `Choose between 1 and ${place.capacity} participants.`;
   }
   if (!TIME_SLOTS.includes(draft.time)) return 'Choose an available time slot.';
-  if (!isSlotAvailable(draft, bookings, now)) return 'That time is unavailable. Please choose another slot.';
+  if (!isSlotAvailable(draft, bookings, now, simulate)) return 'That time is unavailable. Please choose another slot.';
   if (typeof draft.notes !== 'string' || draft.notes.length > 500) return 'Keep your notes to 500 characters or fewer.';
   return '';
 }

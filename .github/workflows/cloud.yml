@@ -1,0 +1,124 @@
+name: Cloud plan and deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: placeup-cloud
+  cancel-in-progress: false
+
+jobs:
+  application:
+    if: >-
+      vars.CLOUD_CI_READY == 'true' &&
+      contains(fromJSON(vars.DEPLOY_ACTOR_IDS || '[]'), github.actor_id) &&
+      (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TF_IN_AUTOMATION: 'true'
+      ARM_USE_OIDC: 'true'
+      ARM_USE_CLI: 'false'
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      AZURE_PRINCIPAL_ID: ${{ vars.AZURE_PRINCIPAL_ID }}
+      BOOTSTRAP_OWNER_ID: ${{ vars.BOOTSTRAP_OWNER_ID }}
+      AZURE_HOSTING_LOCATION: ${{ vars.AZURE_HOSTING_LOCATION }}
+      STATE_STORAGE_ACCOUNT: ${{ vars.STATE_STORAGE_ACCOUNT }}
+      AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            lambda/package-lock.json
+            lambda/runtime-package-lock.json
+            frontend/package-lock.json
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.17.2'
+          terraform_wrapper: false
+      - name: Install and check application packages
+        run: |
+          npm --prefix backend ci
+          npm --prefix lambda ci
+          npm --prefix frontend ci
+          npm --prefix backend test
+          npm --prefix lambda test
+          npm --prefix frontend test
+          npm --prefix backend run build
+          npm --prefix lambda run build
+          npm --prefix lambda/dist ci --omit=dev --include=optional --os=linux --cpu=x64 --libc=glibc --ignore-scripts
+          npm install --prefix .local-tools/swa-cli --save-exact @azure/static-web-apps-cli@2.1.0 --ignore-scripts --no-audit --no-fund
+      - name: Verify immutable OIDC subject
+        run: node scripts/check-oidc-subject.mjs
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          allowed-account-ids: ${{ vars.AWS_ACCOUNT_ID }}
+          role-session-name: placeup-${{ github.run_id }}
+      - name: Prepare Azure public inputs and initialize remote state
+        run: |
+          node scripts/ci-config.mjs azure
+          terraform -chdir=infra/azure init -input=false -lockfile=readonly -backend-config=backend.local.hcl
+      - name: Plan Azure
+        run: terraform -chdir=infra/azure plan -input=false -lock-timeout=5m -out=azure-ci.tfplan
+      - name: Azure plan in job summary
+        run: |
+          echo '### Azure plan' >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          terraform -chdir=infra/azure show -no-color azure-ci.tfplan >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Apply Azure after main merge
+        if: github.event_name != 'pull_request'
+        run: terraform -chdir=infra/azure apply -input=false -lock-timeout=5m azure-ci.tfplan
+      - name: Prepare AWS inputs from the current Azure outputs
+        run: |
+          node scripts/ci-config.mjs aws
+          terraform -chdir=infra/aws init -input=false -lockfile=readonly -backend-config=backend.local.hcl
+      - name: Plan AWS
+        run: terraform -chdir=infra/aws plan -input=false -lock-timeout=5m -out=aws-ci.tfplan
+      - name: AWS plan in job summary
+        run: |
+          echo '### AWS plan' >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          terraform -chdir=infra/aws show -no-color aws-ci.tfplan >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Apply AWS after main merge
+        if: github.event_name != 'pull_request'
+        run: terraform -chdir=infra/aws apply -input=false -lock-timeout=5m aws-ci.tfplan
+      - name: Configure and build frontend
+        run: |
+          node scripts/ci-config.mjs frontend
+          npm --prefix frontend run build
+      - name: Deploy Azure frontend after main merge
+        if: github.event_name != 'pull_request'
+        run: node scripts/deploy-frontend-ci.mjs
+      - name: Check published hosting after deployment
+        if: github.event_name != 'pull_request'
+        run: |
+          FRONTEND_URL="$(node -p "JSON.parse(require('fs').readFileSync('.local-tools/ci-hosting.json')).url")" node scripts/check-hosting.mjs

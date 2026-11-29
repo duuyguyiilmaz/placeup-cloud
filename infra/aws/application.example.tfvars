@@ -1,0 +1,5 @@
+aws_account_id           = "000000000000"
+region                   = "eu-central-1"
+entra_tenant_id          = "00000000-0000-0000-0000-000000000000"
+entra_api_client_id      = "00000000-0000-0000-0000-000000000000"
+entra_frontend_client_id = "00000000-0000-0000-0000-000000000000"

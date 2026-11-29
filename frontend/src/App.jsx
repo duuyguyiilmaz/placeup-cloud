@@ -6,6 +6,10 @@ import AuthPage from './pages/AuthPage.jsx';
 import ReservationPage from './pages/ReservationPage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import { createDraft, validateReservation } from './lib/reservations.js';
+import { api } from './lib/api.js';
+import { cloudConfigured, microsoftSignIn, microsoftSignOut, restoreMicrosoftSession } from './lib/auth.js';
+import AnalyticsConsent from './components/AnalyticsConsent.jsx';
+import { analyticsConfigured, track } from './lib/analytics.js';
 
 const protectedPages = new Set(['favorites', 'profile', 'reservations', 'reserve']);
 const pageTitles = {
@@ -32,10 +36,33 @@ export default function App() {
   const [draft, setDraft] = useState(createDraft);
   const [bookings, setBookings] = useState([]);
   const [bookingMessage, setBookingMessage] = useState('');
+  const [authBusy, setAuthBusy] = useState(cloudConfigured);
+  const [signingOut, setSigningOut] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [operationError, setOperationError] = useState('');
+  const [saveBusy, setSaveBusy] = useState(false);
   const dialog = useRef(null);
   const main = useRef(null);
   const page = !user && protectedPages.has(route) ? 'login' : route;
   const bookingPlace = places.find(place => place.id === draft.placeId);
+
+  useEffect(() => {
+    let active = true;
+    if (!cloudConfigured) return;
+    (async () => {
+      try {
+        if (await restoreMicrosoftSession()) {
+          const [profile, reservations] = await Promise.all([api('/me'), api('/reservations')]);
+          if (active) { setUser(profile.user); setSaved(profile.favorites); setBookings(reservations.bookings); }
+        }
+      } catch (error) {
+        if (active) setAuthError(error.message);
+      } finally {
+        if (active) setAuthBusy(false);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -71,16 +98,46 @@ export default function App() {
     setQuery('');
   }
 
-  function toggleSave(id) {
+  async function toggleSave(id) {
     if (!user) {
       setPendingSave(id);
       if (dialog.current.open) dialog.current.close();
       window.location.hash = 'login';
       return;
     }
+    if (saveBusy) return;
+    setSaveBusy(true);
+    setOperationError('');
     const wasSaved = saved.includes(id);
-    setSaved(previous => wasSaved ? previous.filter(value => value !== id) : [...previous, id]);
-    setAnnouncement(`${places.find(place => place.id === id).name} ${wasSaved ? 'removed from' : 'added to'} favorites.`);
+    const next = wasSaved ? saved.filter(value => value !== id) : [...saved, id];
+    try {
+      if (user.mode === 'microsoft') {
+        const result = await api('/me', { method: 'PATCH', body: { favorites: next } });
+        setSaved(result.favorites);
+      } else setSaved(next);
+      setAnnouncement(`${places.find(place => place.id === id).name} ${wasSaved ? 'removed from' : 'added to'} favorites.`);
+    } catch (error) { setOperationError(error.message); }
+    finally { setSaveBusy(false); }
+  }
+
+  async function signInWithMicrosoft() {
+    setAuthBusy(true);
+    setAuthError('');
+    try {
+      await microsoftSignIn();
+      const [profile, reservations] = await Promise.all([api('/me'), api('/reservations')]);
+      let favorites = profile.favorites;
+      if (pendingSave !== null && !favorites.includes(pendingSave)) {
+        favorites = (await api('/me', { method: 'PATCH', body: { favorites: [...favorites, pendingSave] } })).favorites;
+      }
+      setUser(profile.user);
+      setSaved(favorites);
+      setBookings(reservations.bookings);
+      setOperationError('');
+      window.location.hash = pendingSave !== null ? 'favorites' : protectedPages.has(route) ? route : 'profile';
+      setPendingSave(null);
+    } catch (error) { setAuthError(error.message); }
+    finally { setAuthBusy(false); }
   }
 
   function signInToDemo() {
@@ -95,14 +152,24 @@ export default function App() {
     }
   }
 
-  function signOut() {
+  async function signOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    setOperationError('');
+    if (user?.mode === 'microsoft') {
+      try { await microsoftSignOut(); }
+      catch { setOperationError('Sign-out could not finish. Please try again.'); setSigningOut(false); return; }
+    }
     setUser(null);
     setSaved([]);
     setBookings([]);
     setPendingSave(null);
     setDraft(createDraft());
-    setAnnouncement('Demo session ended.');
+    setAnnouncement('You have signed out.');
+    setOperationError('');
+    setAuthError('');
     setBookingMessage('');
+    setSigningOut(false);
     window.location.hash = 'home';
   }
 
@@ -114,25 +181,42 @@ export default function App() {
     window.location.hash = 'reserve';
   }
 
-  function createBooking(review) {
-    if (!user) return { error: 'Sign in to the demo before creating a reservation.' };
+  async function createBooking(review) {
+    if (!user) return { error: 'Sign in before creating a reservation.' };
     const place = places.find(item => item.id === review.placeId);
-    const error = validateReservation(review, place, bookings);
+    const error = validateReservation(review, place, bookings, new Date(), user.mode === 'demo');
     if (error) return { error };
-    const booking = { ...review, id: `PU-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, status: 'confirmed' };
+    let booking;
+    try {
+      booking = user.mode === 'microsoft' ? (await api('/reservations', { method: 'POST', body: review })).booking : { ...review, id: `PU-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, status: 'confirmed' };
+    } catch (error) { return { error: error.message }; }
     setBookings(previous => [...previous, booking]);
-    setBookingMessage(`Your demo reservation at ${place.name} is confirmed.`);
-    setAnnouncement(`Demo reservation ${booking.id} confirmed.`);
+    if (user.mode === 'microsoft') track('reservation_created', { placeId: booking.placeId, participants: booking.participants });
+    setBookingMessage(`Your ${user.mode === 'demo' ? 'demo ' : ''}reservation at ${place.name} is confirmed.`);
+    setAnnouncement(`Reservation ${booking.id} confirmed.`);
     window.location.hash = 'reservations';
     return { booking };
   }
 
-  function cancelBooking(id) {
+  async function cancelBooking(id) {
     const booking = bookings.find(item => item.id === id && item.status === 'confirmed');
-    if (!booking) return;
-    setBookings(previous => previous.map(item => item.id === id ? { ...item, status: 'cancelled' } : item));
-    setBookingMessage(`Demo reservation ${id} has been cancelled. Its time slot is available again.`);
-    setAnnouncement(`Demo reservation ${id} cancelled.`);
+    if (!booking) return { error: 'Reservation not found.' };
+    let cancelled = { ...booking, status: 'cancelled' };
+    try {
+      if (user.mode === 'microsoft') cancelled = (await api(`/reservations/${id}/cancel`, { method: 'POST' })).booking;
+    } catch (error) { return { error: error.message }; }
+    setBookings(previous => previous.map(item => item.id === id ? cancelled : item));
+    setBookingMessage(`Reservation ${id} has been cancelled. Its time slot is available again.`);
+    setAnnouncement(`Reservation ${id} cancelled.`);
+    return {};
+  }
+
+  async function updateUser(nextUser) {
+    try {
+      if (user.mode === 'microsoft') setUser((await api('/me', { method: 'PATCH', body: { name: nextUser.name } })).user);
+      else setUser(nextUser);
+      return {};
+    } catch (error) { return { error: error.message }; }
   }
 
   const normalizedQuery = query.trim().toLocaleLowerCase('en');
@@ -159,12 +243,14 @@ export default function App() {
           <div className="nav-right">
             <span className="city"><Icon name="pin" />Istanbul</span>
             <a className="favorites-link" href="#favorites" aria-label={`Favorites, ${saved.length} saved places`} aria-current={page === 'favorites' ? 'page' : undefined}><Icon name="heart" /><span className="favorite-count">{saved.length}</span></a>
-            {user ? <a className="account-link" href="#profile" aria-label={`My account, ${user.name}`}><span className="avatar avatar-small"><Icon name="user" /></span><span className="account-label">My account<small>Demo session</small></span></a> : <a className="button button-small" href="#login" onClick={() => setPendingSave(null)}>Log in</a>}
+            {user ? <a className="account-link" href="#profile" aria-label={`My account, ${user.name}`}><span className="avatar avatar-small"><Icon name="user" /></span><span className="account-label">My account<small>{user.mode === 'demo' ? 'Demo session' : 'Microsoft account'}</small></span></a> : <a className="button button-small" href="#login" onClick={() => setPendingSave(null)}>Log in</a>}
           </div>
         </div>
       </header>
 
       <main id="main-content" className={`content ${page === 'login' ? 'content-auth' : ''}`} ref={main} tabIndex="-1">
+        {operationError && <p className="form-error" role="alert">{operationError}</p>}
+        {authError && page !== 'login' && <p className="form-error" role="alert">{authError} <a href="#login">Go to sign-in</a></p>}
         {['home', 'places', 'favorites'].includes(page) && <>
         {page === 'home' ? (
           <section className="hero" aria-labelledby="hero-title">
@@ -190,12 +276,12 @@ export default function App() {
           {visiblePlaces.length ? <div className="cards">{visiblePlaces.map(place => <PlaceCard key={place.id} place={place} saved={saved.includes(place.id)} onSave={toggleSave} onOpen={setSelected} />)}</div> : <div className="empty-state"><Icon name={page === 'favorites' ? 'heart' : 'search'} /><h3>{page === 'favorites' ? 'Your next favorite is waiting.' : 'No places match just yet.'}</h3><p>{page === 'favorites' ? 'Tap the heart on a place to keep it here during your visit.' : 'Try another neighborhood or clear your filters.'}</p>{page === 'favorites' ? <a className="button" href="#places" onClick={clearFilters}>Discover places</a> : <button className="button" onClick={clearFilters}>Clear filters</button>}</div>}
         </section>
         </>}
-        {page === 'login' && <AuthPage onDemoSignIn={signInToDemo} />}
-        {page === 'reserve' && <ReservationPage place={bookingPlace} draft={draft} setDraft={setDraft} bookings={bookings} onCreate={createBooking} />}
-        {['profile', 'reservations'].includes(page) && <AccountPage key={page} page={page} user={user} onUpdateUser={setUser} onSignOut={signOut} bookings={bookings} places={places} onCancel={cancelBooking} onBookAgain={startBooking} announcement={bookingMessage} />}
+        {page === 'login' && <AuthPage onDemoSignIn={signInToDemo} onMicrosoftSignIn={signInWithMicrosoft} configured={cloudConfigured} busy={authBusy} error={authError} />}
+        {page === 'reserve' && <ReservationPage place={bookingPlace} draft={draft} setDraft={setDraft} bookings={bookings} onCreate={createBooking} demo={user.mode === 'demo'} />}
+        {['profile', 'reservations'].includes(page) && <AccountPage key={`${page}:${user.id || user.mode}`} page={page} user={user} onUpdateUser={updateUser} onSignOut={signOut} signingOut={signingOut} bookings={bookings} places={places} onCancel={cancelBooking} onBookAgain={startBooking} announcement={bookingMessage} />}
       </main>
 
-      <footer className="site-footer"><span>PlaceUp · Find your kind of place.</span><span>{user ? 'Local demo · Plans reset on refresh or sign-out.' : 'Istanbul, one good place at a time.'}</span></footer>
+      <AnalyticsConsent /><footer className="site-footer">{analyticsConfigured && <button className="text-button" type="button" onClick={() => window.dispatchEvent(new Event('placeup:privacy-preferences'))}>Privacy preferences</button>}<span>PlaceUp · Find your kind of place.</span><span>{user?.mode === 'demo' ? 'Local demo · Plans reset on refresh or sign-out.' : 'Istanbul, one good place at a time.'}</span></footer>
       <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
       <dialog ref={dialog} className="place-dialog" aria-labelledby="dialog-title" onClose={() => setSelected(null)} onClick={event => { if (event.target === dialog.current) { const bounds = dialog.current.getBoundingClientRect(); if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.current.close(); } }}>
         {selected && <><button className="dialog-close" autoFocus onClick={() => dialog.current.close()} aria-label="Close place details"><Icon name="close" /></button><img className="dialog-photo" src={selected.image} alt={selected.imageDescription} width="640" height="300" /><div className="dialog-body"><p className="eyebrow">{selected.activity}</p><h2 id="dialog-title">{selected.name}</h2><p className="location"><Icon name="pin" />{selected.area}, Istanbul</p><p className="detail-description">{selected.description}</p><div className="chips">{selected.tags.map(tag => <span key={tag}>{tag}</span>)}</div><dl className="detail-facts"><div><dt>Rating</dt><dd>★ {selected.rating} <span>({selected.reviews} reviews)</span></dd></div><div><dt>Group size</dt><dd>Up to {selected.capacity} people</dd></div><div><dt>Price guide</dt><dd>{selected.price}</dd></div></dl><div className="detail-actions">{selected.bookable && <button className="button" onClick={() => startBooking(selected)}>Reserve a meeting space</button>}<button className="button button-light" onClick={() => toggleSave(selected.id)}><Icon name={saved.includes(selected.id) ? 'check' : 'heart'} />{saved.includes(selected.id) ? 'Saved to favorites' : 'Save this place'}</button></div></div></>}
