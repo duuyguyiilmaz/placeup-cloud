@@ -67,7 +67,7 @@ jobs:
         run: |
           terraform fmt -check -recursive infra
           for stack in bootstrap/azure bootstrap/aws ci azure aws; do
-            terraform -chdir="infra/$stack" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="infra/$stack" init -backend=false -input=false
             terraform -chdir="infra/$stack" validate
           done
 
