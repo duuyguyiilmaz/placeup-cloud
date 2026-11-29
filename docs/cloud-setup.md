@@ -1,6 +1,6 @@
 # Local cloud tooling and account setup
 
-Application infrastructure has not been deployed. Local Azure/AWS authentication, the two Terraform-managed 5 USD monthly budgets and both remote bootstrap states have been verified.
+Local Azure/AWS authentication, the two Terraform-managed 5 USD monthly budgets and remote bootstrap states have been verified. Entra registrations, Free-tier Azure frontend hosting and the AWS API/database are managed by separate application stacks; see [application setup](application-setup.md). The published frontend is in East US 2; the private Terraform state storage remains in North Europe.
 
 ## Tooling
 

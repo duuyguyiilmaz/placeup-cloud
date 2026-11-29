@@ -5,24 +5,26 @@ The frontend keeps the original prototype's green and cream palette and photogra
 
 ## Current status
 
-This repository currently contains the local React frontend, not a deployed multi-cloud application.
+The React frontend is live on Azure Static Web Apps and connects to Terraform-managed Microsoft Entra sign-in and an AWS API/DynamoDB backend. The complete multi-cloud application and all assignment criteria are still in progress.
+
+Live app: <https://yellow-forest-0a632340f.6.azurestaticapps.net>. Sign-in is limited to members of the project's Microsoft directory.
 
 - React + Vite with a responsive discovery page.
 - Six sample places, name/neighborhood search, activity filters, and place-detail dialogs.
-- A sign-in screen with an explicitly labeled local demo account. Microsoft sign-in remains disabled until Entra is configured.
-- Profile editing and favorites, held in browser memory for the current demo session.
+- Microsoft Entra sign-in using MSAL authorization code + PKCE; API Gateway and Lambda validate API access tokens. Without cloud configuration, an explicitly labeled browser-only demo remains available.
+- Profile editing, favorites and reservations persist in DynamoDB for Microsoft users; the fallback demo stores data only in memory.
 - Reservation form, date/capacity/availability validation, review dialog, final confirmation, reservation history, cancellation confirmation, and booking again.
-- Saving a place or opening protected account/booking screens prompts sign-in; the demo then resumes the requested action.
-- Reservations use Istanbul dates/times and last only for the current tab session. Refreshing or signing out resets all demo data. No real venue is booked and no payment is collected.
+- Saving a place or opening protected account/booking screens prompts sign-in and resumes the requested action afterward.
+- Reservations use Istanbul dates/times. Real API writes enforce booking constraints and atomically lock a room/date/time; cancellation releases the matching lock. No real venue is booked and no payment is collected.
 - Accessible native dialogs, keyboard focus indicators, and mobile layouts.
 - GitHub Actions installs dependencies, runs reservation-rule tests, and builds the frontend for pull requests and pushes to `main`.
 - Azure and AWS local CLI sign-in have been verified. Both accounts now have a Terraform-managed monthly 5 USD budget with actual/forecast email notifications.
 - `infra/bootstrap/` contains the budget and private Azure Blob remote-state setup. Account/email inputs and temporary credentials stay outside source control.
 - Bootstrap is applied: both budgets exist and both Terraform bootstrap states are stored remotely in a private Azure Blob container in North Europe. Both canonical stacks returned no-change plans after migration; see [execution status](infra/bootstrap/README.md#execution-status--2026-11-28). Local state backups and private runtime configuration remain ignored.
-- A separate GitHub Actions workflow checks Terraform formatting and validates both bootstrap stacks without cloud credentials.
+- GitHub Actions also runs backend token/ownership/booking tests and checks Terraform formatting/validation for both bootstrap and both application stacks without cloud credentials.
 - `frontend/prototype.html` is preserved unchanged as the original design and flow reference. It is not the production entry point.
 
-Microsoft Entra application sign-in, real persistent reservations, the API, database, uploads, GA4, application infrastructure, GitHub OIDC and application deployment are **not implemented yet**. Frontend route guards are for navigation only; the backend must enforce real authentication, authorization and booking constraints. The workflows currently test/build the frontend and statically validate bootstrap Terraform. PR plans and merge deployments will be added when GitHub OIDC identities and application stacks are ready.
+Azure Free-tier hosting, private S3 uploads, a separate S3-triggered thumbnail Lambda, and the runtime Secrets Manager signing key are deployed. The account holder verified upload, generated preview and persistence after refresh on the live site; see [photo checks](docs/photos.md) and [runtime secrets](docs/secrets.md). GA4 event/consent code is implemented but awaits the account holder's measurement ID and real-time verification. GitHub OIDC identities are provisioned and the plan/deploy workflow is undergoing its first end-to-end verification; see [CI/CD](docs/ci-cd.md). On 2026-11-29, the account holder also verified local sign-in/sign-out, persistent reservations/cancellation, and live Azure sign-in with existing reservations. The complete submission still needs analytics/CI evidence, cost evidence, team details and the demo recording.
 
 ## Run locally
 
@@ -54,7 +56,9 @@ Run the reservation-rule tests:
 npm.cmd test
 ```
 
-To try the local reservation flow:
+For Microsoft sign-in and persistent reservations, follow [application setup](docs/application-setup.md). Configure public values in an ignored `frontend/.env.local`, restart Vite and choose **Continue with Microsoft**. The app is single-tenant; use an account belonging to the configured directory.
+
+Without cloud configuration, to try the browser-only demo flow:
 
 1. Open The Green Room or Common Ground from the discovery page and select **Reserve a meeting space**.
 2. Choose **Try the demo account** if prompted. This is not Microsoft authentication.
@@ -63,7 +67,7 @@ To try the local reservation flow:
 5. Select **Confirm demo reservation** to create a booking and open **My reservations**.
 6. Cancel using the confirmation dialog. The cancelled slot becomes available again.
 
-For tomorrow's sample availability, Common Ground at 10:00 and The Green Room at 12:00 are busy. Actual confirmed demo reservations also block their own place/date/time until cancelled.
+For tomorrow's simulated demo availability, Common Ground at 10:00 and The Green Room at 12:00 are busy. The configured Microsoft/API flow reads actual occupied slots from DynamoDB instead.
 
 The production files are written to `frontend/dist/`. The original HTML prototype is not included in that output.
 
@@ -79,12 +83,13 @@ placeup-cloud/
 │   ├── package.json
 │   ├── package-lock.json
 │   └── vite.config.js
-├── backend/               API implementation will go here
-├── lambda/                Upload-triggered image processor will go here
+├── backend/               Entra-authenticated Lambda API and tests
+├── lambda/                Deployed S3-triggered thumbnail processor and tests
 ├── infra/
 │   ├── bootstrap/          Budget alerts and shared remote-state prerequisites
-│   ├── azure/             Azure Terraform stack will go here
-│   └── aws/               AWS Terraform stack will go here
+│   ├── ci/                 GitHub OIDC identities and scoped deployment roles
+│   ├── azure/             Entra registrations and Free-tier frontend hosting
+│   └── aws/               API, DynamoDB, runtime IAM and log retention
 ├── docs/                  Tooling, authentication and bootstrap guidance
 ├── .github/
 │   └── workflows/         GitHub Actions; kept at the repository root
@@ -92,11 +97,11 @@ placeup-cloud/
 └── .gitignore
 ```
 
-The assignment requires application code, Terraform and GitHub Actions in the same repository; it does not mandate exact directory names. `backend/`, `lambda/`, `infra/azure/` and `infra/aws/` are still application-stack placeholders. The implemented prerequisite stacks are in `infra/bootstrap/azure/` and `infra/bootstrap/aws/`; see their [bootstrap and migration instructions](infra/bootstrap/README.md). GitHub Actions uses `frontend/` for frontend checks and the respective bootstrap directories for Terraform validation.
+Application code, Terraform and GitHub Actions are in the same repository. The prerequisite stacks are in `infra/bootstrap/azure/` and `infra/bootstrap/aws/`; see their [bootstrap instructions](infra/bootstrap/README.md). `infra/ci/` contains the separate identity bootstrap. Application resources use separate Azure/AWS stacks and remote state keys. See [application setup](docs/application-setup.md).
 
 ## Planned multi-cloud architecture
 
-The following diagram is the intended architecture, not a description of resources already deployed.
+The architecture below is provisioned except for GA4 property activation. GitHub's deployment workflow is being verified separately.
 
 ```mermaid
 flowchart LR
@@ -112,9 +117,9 @@ flowchart LR
     Frontend --> GA[Google Analytics 4\nCustom events]
 ```
 
-Azure hosts the browser frontend; it calls the backend hosted on AWS. AWS provides the API, persistent data, private file storage, and the upload-triggered function. Entra ID handles sign-in. Signing keys will live in Secrets Manager, not source code or plaintext app settings.
+Azure hosts the browser frontend; it calls the backend hosted on AWS. AWS provides the API, persistent data, private file storage, and upload-triggered function. Entra ID handles sign-in. The confirmation-signing key lives in Secrets Manager and is read at runtime; it is excluded from source, plaintext app settings and Terraform state.
 
-Planned custom events: `reservation_created` and `photo_uploaded`, emitted after successful operations without personal information.
+Implemented custom events: `reservation_created` and `photo_uploaded`, emitted only after successful real operations and visitor opt-in. Activation and real-time evidence await the GA4 measurement ID. Custom parameters exclude identities, notes, filenames, booking references and signed URLs.
 
 ## Cloud deployment roadmap
 
@@ -126,7 +131,7 @@ See [cloud account and local tooling setup](docs/cloud-setup.md) for the prerequ
 4. On pull requests, run application checks and Terraform plans; on merges to `main`, deploy using GitHub OIDC.
 5. Demonstrate the full flow, record costs, and destroy application resources after recording.
 
-Azure and AWS account signup, provider identity/payment verification, personal MFA enrollment and any default directory automatically created by the provider are manual onboarding prerequisites. They require the account holder's identity/billing interaction before Terraform can authenticate. See [manual account prerequisites](docs/cloud-setup.md#manual-account-prerequisites). Budget alerts and state-storage prerequisites are managed with Terraform. Application hosting, API and database resources have not been deployed. No application resources have been created manually; record and justify any additional manual exception here.
+Azure and AWS account signup, provider identity/payment verification, personal MFA enrollment and any default directory automatically created by the provider are manual onboarding prerequisites. They require the account holder's identity/billing interaction before Terraform can authenticate. See [manual account prerequisites](docs/cloud-setup.md#manual-account-prerequisites). Budget alerts, state storage, Entra application registrations, frontend hosting, the API and database are managed with Terraform. The built frontend is published with Microsoft's CLI using a temporary process environment for the deployment token. No application resources have been created manually; record and justify any additional manual exception here.
 
 ## Costs and submission evidence
 
