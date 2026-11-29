@@ -58,8 +58,10 @@ test('cancellation makes a previously booked slot available again', () => {
   assert.equal(validateReservation(draft, place, [booking], now), '');
 });
 
-test('sample busy slots and unsupported times cannot be reserved', () => {
-  assert.equal(isSlotAvailable({ ...draft, time: '10:00' }, [], now), false);
+test('empty availability leaves future slots free and unsupported times cannot be reserved', () => {
+  for (const [placeId, time] of [[3, '10:00'], [1, '12:00']]) {
+    assert.equal(isSlotAvailable({ ...draft, placeId, time }, [], now), true);
+  }
   for (const time of ['', '11:30', '18:00']) {
     assert.notEqual(validateReservation({ ...draft, time }, place, [], now), '');
   }

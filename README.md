@@ -1,7 +1,7 @@
 # PlaceUp
 
 An Istanbul meeting-space booking application for a multi-cloud course project.
-The frontend keeps the original prototype's green and cream palette and photographs.
+The frontend uses a green and cream palette with two sample meeting spaces.
 
 ## Current status
 
@@ -24,7 +24,6 @@ Live app: <https://yellow-forest-0a632340f.6.azurestaticapps.net>. Sign-in is li
 - `infra/bootstrap/` contains the budget and private Azure Blob remote-state setup. Account/email inputs and temporary credentials stay outside source control.
 - Bootstrap is applied: both budgets exist and both Terraform bootstrap states are stored remotely in a private Azure Blob container in North Europe. Both canonical stacks returned no-change plans after migration; see [execution status](infra/bootstrap/README.md#execution-status--2026-11-28). Local state backups and private runtime configuration remain ignored.
 - GitHub Actions also runs backend token/ownership/booking tests and checks Terraform formatting/validation for both bootstrap and both application stacks without cloud credentials.
-- `frontend/prototype.html` is preserved unchanged as the original design and flow reference. It is not the production entry point.
 
 Azure Free-tier hosting, private S3 uploads, a separate S3-triggered thumbnail Lambda, and the runtime Secrets Manager signing key are deployed. The account holder verified upload, generated preview and persistence after refresh on the live site; see [photo checks](docs/photos.md) and [runtime secrets](docs/secrets.md). GitHub OIDC PR plans and actual main-merge deployment are verified; see [successful runs](docs/ci-cd.md). GA4 is configured and published; the account holder verified both custom events in Realtime. On 2026-11-29, the account holder also verified local sign-in/sign-out, persistent reservations/cancellation, live Azure sign-in with existing reservations, and the signed-confirmation download. Submission still needs fresh cost screenshots, team details and the demo recording.
 
@@ -62,7 +61,7 @@ For Microsoft sign-in and persistent reservations, follow [application setup](do
 
 For the demonstration, open **Places**, select **Reserve**, sign in with Microsoft if prompted, choose a future date/time and participants, then choose **Review reservation → Confirm reservation**. **My reservations** provides refresh-persistent bookings, confirmation downloads, cancellation and cancelled-history clearing. **My photos** provides upload, generated previews and permanent photo clearing. Availability comes from the deployed API. Microsoft configuration is required for these real operations.
 
-The production files are written to `frontend/dist/`. The original HTML prototype is not included in that output.
+The production files are written to `frontend/dist/`.
 
 ## Project layout
 
@@ -70,9 +69,8 @@ The production files are written to `frontend/dist/`. The original HTML prototyp
 placeup-cloud/
 ├── frontend/              React application and its npm package
 │   ├── src/               Pages, components, styles and reservation rules
-│   ├── public/            Original prototype photographs and favicon
-│   ├── tests/             Reservation-rule tests
-│   ├── prototype.html     Original prototype, preserved
+│   ├── public/            Venue photographs, favicon and hosting configuration
+│   ├── tests/             Reservation, navigation and analytics tests
 │   ├── package.json
 │   ├── package-lock.json
 │   └── vite.config.js

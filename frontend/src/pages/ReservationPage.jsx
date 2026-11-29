@@ -35,7 +35,7 @@ export default function ReservationPage({ place, draft, setDraft, bookings, onCr
   function checkAvailability(event) {
     event.preventDefault();
     if (!availabilityReady) { setError('Wait for availability to load, then try again.'); return; }
-    const validationError = validateReservation(draft, place, occupiedBookings, new Date(), false);
+    const validationError = validateReservation(draft, place, occupiedBookings);
     setError(validationError);
     if (validationError) return;
     confirmationLock.current = false;
@@ -71,7 +71,7 @@ export default function ReservationPage({ place, draft, setDraft, bookings, onCr
             <label className="field" htmlFor="participants">Participants<input id="participants" type="number" min="1" max={place.capacity} step="1" value={draft.participants} required onChange={event => change('participants', event.target.value)} /><small>Room for up to {place.capacity} people.</small></label>
           </div>
           <fieldset className="slot-fieldset"><legend>Choose a time <span>· one-hour reservation</span></legend><div className="time-slots">{TIME_SLOTS.map(time => {
-            const available = availabilityReady && isSlotAvailable({ ...draft, time }, occupiedBookings, new Date(), false);
+            const available = availabilityReady && isSlotAvailable({ ...draft, time }, occupiedBookings);
             return <button type="button" key={time} className={`time-slot ${draft.time === time ? 'active' : ''}`} disabled={!available} aria-pressed={draft.time === time} aria-label={`${time}${available ? '' : ', unavailable'}`} onClick={() => change('time', time)}>{time}</button>;
           })}</div><p className="field-hint">{availabilityReady ? 'Crossed-out times are unavailable. Your time is secured when you confirm.' : 'Checking available times…'}</p>{availabilityError && <p className="form-error" role="alert">{availabilityError} <button type="button" className="text-button" onClick={() => setRefresh(value => value + 1)}>Try again</button></p>}</fieldset>
           <p id="reservation-error" className="form-error" role="alert">{error}</p>

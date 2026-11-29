@@ -29,9 +29,9 @@ resource "azuread_application" "api" {
       type                       = "User"
       enabled                    = true
       admin_consent_display_name = "Use PlaceUp as the signed-in user"
-      admin_consent_description  = "Read and manage the signed-in user's PlaceUp profile, favorites and reservations."
+      admin_consent_description  = "Read the signed-in user's PlaceUp profile and manage their reservations and photos."
       user_consent_display_name  = "Use your PlaceUp account"
-      user_consent_description   = "Read and manage your PlaceUp profile, favorites and reservations."
+      user_consent_description   = "Read your PlaceUp profile and manage your reservations and photos."
     }
   }
 

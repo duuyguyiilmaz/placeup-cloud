@@ -100,7 +100,7 @@ export default function App() {
   async function createBooking(review) {
     if (!user) return { error: 'Sign in before creating a reservation.' };
     const place = places.find(item => item.id === review.placeId);
-    const error = validateReservation(review, place, bookings, new Date(), false);
+    const error = validateReservation(review, place, bookings);
     if (error) return { error };
     try {
       const { booking } = await api('/reservations', { method: 'POST', body: review });

@@ -11,6 +11,8 @@ The billing APIs returned these account-wide current-month totals:
 
 The sanitized [API evidence](evidence/costs-2026-11-29.json) excludes account identifiers and credentials. AWS marks the period as estimated. Current-month data is preliminary and recent deployments/usage may not yet be reflected; these figures are reported charges, not a final invoice or signup-credit balance. Capture fresh cloud-console cost screenshots before submission; those screenshots are still pending.
 
+Later on 2026-11-29, a fresh AWS Cost Explorer query returned USD 0 again (`Estimated: true`). The account holder opened Azure Cost Analysis with the **This month** view and shared a screenshot showing **Storage < USD 0.01**, **Bandwidth USD 0.00**, and the `rg-placeup-tfstate` resource group. This supports a small remote-state storage charge; the screenshot does not provide a new exact API total. Save the console screenshots with the submission evidence before recording the demo.
+
 ## Thirty-day planning estimate
 
 Deployment regions: Azure frontend **East US 2**, Terraform Blob storage **North Europe**, and AWS **eu-central-1 / Frankfurt**. Assume one demo user, 10,000 HTTP calls with at most one second of 256-MiB API compute per call, 100 images averaging 1 MiB with one second of 512-MiB processing, 50,000 database read units/30,000 write units, 50 MiB of logs, seven-day photo/log retention, 10 MiB of state, 10,000 state-storage operations and one signing secret. These are planning allowances with headroom, not fixed vendor quotes:
