@@ -5,7 +5,7 @@ The frontend keeps the original prototype's green and cream palette and photogra
 
 ## Current status
 
-The React frontend is live on Azure Static Web Apps and connects to Terraform-managed Microsoft Entra sign-in and an AWS API/DynamoDB backend. The complete multi-cloud application and all assignment criteria are still in progress.
+The React frontend is live on Azure Static Web Apps and connects to Terraform-managed Microsoft Entra sign-in and an AWS API/DynamoDB backend. The implemented application flows are verified; the remaining submission items are listed below.
 
 Live app: <https://yellow-forest-0a632340f.6.azurestaticapps.net>. Sign-in is limited to members of the project's Microsoft directory.
 
@@ -99,9 +99,9 @@ placeup-cloud/
 
 Application code, Terraform and GitHub Actions are in the same repository. The prerequisite stacks are in `infra/bootstrap/azure/` and `infra/bootstrap/aws/`; see their [bootstrap instructions](infra/bootstrap/README.md). `infra/ci/` contains the separate identity bootstrap. Application resources use separate Azure/AWS stacks and remote state keys. See [application setup](docs/application-setup.md).
 
-## Planned multi-cloud architecture
+## Deployed multi-cloud architecture
 
-The architecture below is configured and deployed; actual GA4 event reception is awaiting the account-holder check. GitHub OIDC plans and main-merge deployment are verified in the linked CI/CD evidence.
+The architecture below is configured and deployed; the account holder verified both GA4 custom events in Realtime. GitHub OIDC plans and main-merge deployment are verified in the linked CI/CD evidence.
 
 ```mermaid
 flowchart LR
@@ -133,7 +133,32 @@ See [cloud account and local tooling setup](docs/cloud-setup.md) for the prerequ
 4. On pull requests, run application checks and Terraform plans; on merges to `main`, deploy using GitHub OIDC.
 5. Demonstrate the full flow, record costs, and destroy application resources after recording.
 
-Azure and AWS account signup, provider identity/payment verification, personal MFA enrollment and any default directory automatically created by the provider are manual onboarding prerequisites. They require the account holder's identity/billing interaction before Terraform can authenticate. See [manual account prerequisites](docs/cloud-setup.md#manual-account-prerequisites). Budget alerts, state storage, Entra application registrations, frontend hosting, the API and database are managed with Terraform. The built frontend is published with Microsoft's CLI using a temporary process environment for the deployment token. No application resources have been created manually; record and justify any additional manual exception here.
+Azure and AWS account signup, provider identity/payment verification, personal MFA enrollment and any default directory automatically created by the provider are manual onboarding prerequisites. They require the account holder's identity/billing interaction before Terraform can authenticate. See [manual account prerequisites](docs/cloud-setup.md#manual-account-prerequisites). Budget alerts, state storage, Entra application registrations, frontend hosting, the API, database, private photo storage, functions, queues, logs, runtime secret and deployment roles are managed with Terraform. No Azure/AWS application resources were created manually.
+
+## Terraform state and manual setup exceptions
+
+All five Terraform stacks use the private Azure Blob `tfstate` container with separate keys:
+
+| Stack | Remote state key |
+| --- | --- |
+| `infra/azure/` | `application/azure.tfstate` |
+| `infra/aws/` | `application/aws.tfstate` |
+| `infra/ci/` | `bootstrap/ci.tfstate` |
+| `infra/bootstrap/azure/` | `bootstrap/azure.tfstate` |
+| `infra/bootstrap/aws/` | `bootstrap/aws.tfstate` |
+
+The initial state storage was itself created with Terraform using temporary local bootstrap state, then both bootstrap states were migrated to the remote backend. Local backups are ignored and are not the authoritative state. See [bootstrap verification](infra/bootstrap/README.md#execution-status--2026-11-28).
+
+The following setup and publication steps are outside the Azure/AWS Terraform resource stacks and are documented exceptions:
+
+| Step | How and why |
+| --- | --- |
+| Account/subscription signup, billing verification, personal MFA and CLI login | Completed by the account holder because they require personal identity, terms, payment or interactive authentication before infrastructure provisioning. Provider-created default directory setup belongs to this onboarding. |
+| GA4 property and web data stream | Created in the account holder's Google Analytics session to select reporting settings and complete account setup. The public measurement ID is deployment configuration; both custom events were verified. See [analytics](docs/analytics.md). |
+| GitHub repository, OIDC subject template and public Actions variables | Configured through Git/GitHub CLI as repository and deployment bootstrap settings. Azure/AWS federated identities and permissions are created by `infra/ci/`; no saved cloud access keys are used. See [CI/CD](docs/ci-cd.md). |
+| Frontend build and artifact publication | Performed by the deployment scripts and GitHub Actions using Microsoft's CLI. Terraform creates the Static Web App hosting resource; the pipeline publishes the application files with a deployment token held only in the process environment. |
+
+Record and justify any further manual exception here before submission.
 
 ## Costs and submission evidence
 
