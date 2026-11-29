@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  application:
+    name: Application checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            lambda/package-lock.json
+            lambda/runtime-package-lock.json
+            frontend/package-lock.json
+      - name: Install dependencies and run application tests
+        run: |
+          npm --prefix backend ci
+          npm --prefix lambda ci
+          npm --prefix frontend ci
+          npm --prefix backend test
+          npm --prefix lambda test
+          npm --prefix frontend test
+      - name: Build and check deployment packages
+        run: |
+          npm --prefix backend run build
+          npm --prefix lambda run build
+          npm --prefix lambda/dist ci --omit=dev --include=optional --os=linux --cpu=x64 --libc=glibc --ignore-scripts
+          (cd lambda/dist && node --input-type=module -e "import sharp from 'sharp'; console.log(sharp.versions.vips)")
+          npm --prefix frontend run build
+          tar -czf "$RUNNER_TEMP/lambda-bundles.tgz" backend/dist lambda/dist
+      - name: Share verified Lambda packages with deployment
+        uses: actions/upload-artifact@v4
+        with:
+          name: lambda-bundles
+          path: ${{ runner.temp }}/lambda-bundles.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  terraform:
+    name: Terraform checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.17.2'
+          terraform_wrapper: false
+      - name: Check formatting and validate all five stacks
+        run: |
+          terraform fmt -check -recursive infra
+          for stack in bootstrap/azure bootstrap/aws ci azure aws; do
+            terraform -chdir="infra/$stack" init -backend=false -input=false
+            terraform -chdir="infra/$stack" validate
+          done
+
+  cloud:
+    name: Cloud plan and deploy
+    needs: [application, terraform]
+    if: >-
+      vars.CLOUD_CI_READY == 'true' &&
+      contains(fromJSON(vars.DEPLOY_ACTOR_IDS || '[]'), github.actor_id) &&
+      (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

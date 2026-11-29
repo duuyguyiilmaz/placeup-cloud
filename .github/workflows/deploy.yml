@@ -1,10 +1,7 @@
 name: Cloud plan and deploy
 
 on:
-  pull_request:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -56,17 +53,14 @@ jobs:
         with:
           terraform_version: '1.17.2'
           terraform_wrapper: false
-      - name: Install and check application packages
+      - uses: actions/download-artifact@v4
+        with:
+          name: lambda-bundles
+          path: ${{ runner.temp }}/lambda-bundles
+      - name: Restore verified Lambda packages and install frontend tooling
         run: |
-          npm --prefix backend ci
-          npm --prefix lambda ci
+          tar -xzf "$RUNNER_TEMP/lambda-bundles/lambda-bundles.tgz"
           npm --prefix frontend ci
-          npm --prefix backend test
-          npm --prefix lambda test
-          npm --prefix frontend test
-          npm --prefix backend run build
-          npm --prefix lambda run build
-          npm --prefix lambda/dist ci --omit=dev --include=optional --os=linux --cpu=x64 --libc=glibc --ignore-scripts
           npm install --prefix .local-tools/swa-cli --save-exact @azure/static-web-apps-cli@2.1.0 --ignore-scripts --no-audit --no-fund
       - name: Verify immutable OIDC subject
         run: node scripts/check-oidc-subject.mjs
@@ -94,7 +88,7 @@ jobs:
           terraform -chdir=infra/azure show -no-color azure-ci.tfplan >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
       - name: Apply Azure after main merge
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: terraform -chdir=infra/azure apply -input=false -lock-timeout=5m azure-ci.tfplan
       - name: Prepare AWS inputs from the current Azure outputs
         run: |
@@ -109,16 +103,16 @@ jobs:
           terraform -chdir=infra/aws show -no-color aws-ci.tfplan >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
       - name: Apply AWS after main merge
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: terraform -chdir=infra/aws apply -input=false -lock-timeout=5m aws-ci.tfplan
       - name: Configure and build frontend
         run: |
           node scripts/ci-config.mjs frontend
           npm --prefix frontend run build
       - name: Deploy Azure frontend after main merge
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: node scripts/deploy-frontend-ci.mjs
       - name: Check published hosting after deployment
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           FRONTEND_URL="$(node -p "JSON.parse(require('fs').readFileSync('.local-tools/ci-hosting.json')).url")" node scripts/check-hosting.mjs
