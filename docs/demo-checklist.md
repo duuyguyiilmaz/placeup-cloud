@@ -22,7 +22,7 @@ Sign in to cloud consoles before recording so passwords and MFA are not captured
 ## Required evidence
 
 - Live application URL: recorded above.
-- Actual cloud workflow URLs: fill from successful runs in [CI/CD status](ci-cd.md).
+- Actual PR-plan and main-deployment run URLs: verified in [CI/CD evidence](ci-cd.md).
 - GA4 measurement ID configured and both real-time event names verified: pending.
 - Actual cost API snapshot: [available](evidence/costs-2026-11-29.json); fresh console screenshots: pending.
 - Final video URL: pending account-holder recording/upload.

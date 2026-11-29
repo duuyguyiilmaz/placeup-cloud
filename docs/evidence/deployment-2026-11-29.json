@@ -1,0 +1,25 @@
+{
+  "verified_on": "2026-11-29",
+  "frontend_url": "https://yellow-forest-0a632340f.6.azurestaticapps.net",
+  "main_merge_commit": "a1382437e024eb39420a9bf24d717d2304002447",
+  "pull_request": "https://github.com/duuyguyiilmaz/placeup-cloud/pull/1",
+  "pull_request_cloud_plan": {
+    "url": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46268835245",
+    "conclusion": "success",
+    "azure_changes": 0,
+    "aws_updates": 2,
+    "resource_deletions": 0
+  },
+  "main_merge_deployment": {
+    "url": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46269265191",
+    "event": "push",
+    "conclusion": "success",
+    "oidc_clouds": ["Azure", "AWS"],
+    "terraform_apply_and_frontend_publish": true,
+    "public_hosting_auth_and_cors_checks": true,
+    "post_deployment_s3_event_pipeline_smoke": true
+  },
+  "unit_tests": { "backend": 15, "processor": 5, "frontend": 12, "total": 32 },
+  "terraform_stacks_validated": ["bootstrap/azure", "bootstrap/aws", "ci", "azure", "aws"],
+  "ga4_status": "Event/consent code implemented; measurement ID and real-time verification await the account holder."
+}

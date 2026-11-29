@@ -1,6 +1,6 @@
 # Entra sign-in and persistent API
 
-The frontend is live at <https://yellow-forest-0a632340f.6.azurestaticapps.net>. Terraform manages Entra/Free-tier hosting in `infra/azure/` and the AWS API, database, private photo processing and runtime secret in `infra/aws/`. The separate `infra/ci/` bootstrap manages GitHub OIDC identities. Each stack has its own private Azure Blob state key. GA4 activation and full CI/CD verification are in progress.
+The frontend is live at <https://yellow-forest-0a632340f.6.azurestaticapps.net>. Terraform manages Entra/Free-tier hosting in `infra/azure/` and the AWS API, database, private photo processing and runtime secret in `infra/aws/`. The separate `infra/ci/` bootstrap manages GitHub OIDC identities. Each stack has its own private Azure Blob state key. PR plans and actual main-merge deployment are verified. GA4 activation awaits the measurement ID.
 
 ## Authentication design
 
@@ -60,7 +60,7 @@ On the published Azure origin, the account holder also verified successful Micro
 - After deployment, both application stacks passed Terraform validation and returned no-change plans with `-detailed-exitcode` equal to 0. The production CORS update changed only the API's allowed origins.
 - Browser sign-in and the authenticated UI are verified separately by the account holder; see the dated results above.
 
-GitHub Actions definitions check all three packages and validate five Terraform stacks. The OIDC cloud workflow is undergoing its first PR/main verification; see [CI/CD status](ci-cd.md). The runtime signing key is in Secrets Manager, with no value in source, browser settings, Lambda settings or Terraform state; see [secret checks](secrets.md). Private uploads and account-holder live verification are recorded in [photo checks](photos.md).
+GitHub Actions definitions check all three packages and validate five Terraform stacks. Actual OIDC PR plans and main-merge deployment passed; see [CI/CD evidence](ci-cd.md). The runtime signing key is in Secrets Manager, with no value in source, browser settings, Lambda settings or Terraform state; see [secret checks](secrets.md). Private uploads and account-holder live verification are recorded in [photo checks](photos.md).
 
 ## Teardown
 

@@ -24,7 +24,7 @@ Live app: <https://yellow-forest-0a632340f.6.azurestaticapps.net>. Sign-in is li
 - GitHub Actions also runs backend token/ownership/booking tests and checks Terraform formatting/validation for both bootstrap and both application stacks without cloud credentials.
 - `frontend/prototype.html` is preserved unchanged as the original design and flow reference. It is not the production entry point.
 
-Azure Free-tier hosting, private S3 uploads, a separate S3-triggered thumbnail Lambda, and the runtime Secrets Manager signing key are deployed. The account holder verified upload, generated preview and persistence after refresh on the live site; see [photo checks](docs/photos.md) and [runtime secrets](docs/secrets.md). GA4 event/consent code is implemented but awaits the account holder's measurement ID and real-time verification. GitHub OIDC identities are provisioned and the plan/deploy workflow is undergoing its first end-to-end verification; see [CI/CD](docs/ci-cd.md). On 2026-11-29, the account holder also verified local sign-in/sign-out, persistent reservations/cancellation, and live Azure sign-in with existing reservations. The complete submission still needs analytics/CI evidence, cost evidence, team details and the demo recording.
+Azure Free-tier hosting, private S3 uploads, a separate S3-triggered thumbnail Lambda, and the runtime Secrets Manager signing key are deployed. The account holder verified upload, generated preview and persistence after refresh on the live site; see [photo checks](docs/photos.md) and [runtime secrets](docs/secrets.md). GitHub OIDC PR plans and actual main-merge deployment are verified; see [successful runs](docs/ci-cd.md). GA4 event/consent code awaits the account holder's measurement ID and real-time verification. On 2026-11-29, the account holder also verified local sign-in/sign-out, persistent reservations/cancellation, and live Azure sign-in with existing reservations. Submission still needs analytics verification, fresh cost screenshots, team details and the demo recording.
 
 ## Run locally
 
@@ -101,7 +101,7 @@ Application code, Terraform and GitHub Actions are in the same repository. The p
 
 ## Planned multi-cloud architecture
 
-The architecture below is provisioned except for GA4 property activation. GitHub's deployment workflow is being verified separately.
+The architecture below is provisioned except for GA4 property activation. GitHub OIDC plans and main-merge deployment are verified in the linked CI/CD evidence.
 
 ```mermaid
 flowchart LR
@@ -147,4 +147,4 @@ Use the [timed recording and submission checklist](docs/demo-checklist.md) to co
 
 ## Repository hygiene
 
-Never commit credentials, tokens, `.env` files, cloud credential folders, Terraform state or Terraform plan files. `.gitignore` excludes these. Browser `VITE_*` variables, if added later, are public configuration and must never contain secrets. GitHub cloud deployments will use OIDC instead of long-lived access keys.
+Never commit credentials, tokens, `.env` files, cloud credential folders, Terraform state or Terraform plan files. `.gitignore` excludes these. Browser `VITE_*` variables are public configuration and must never contain secrets. GitHub cloud deployments use OIDC instead of long-lived access keys.
