@@ -121,6 +121,8 @@ Azure hosts the browser frontend; it calls the backend hosted on AWS. AWS provid
 
 Implemented custom events: `reservation_created` and `photo_uploaded`, emitted only after successful real operations and visitor opt-in. Activation and real-time evidence await the GA4 measurement ID. Custom parameters exclude identities, notes, filenames, booking references and signed URLs.
 
+GA4 account/property/web-stream setup is a planned manual onboarding exception in the account holder's Google session. Its event code and deployment configuration are in this repository; see [activation and verification](docs/analytics.md). It is not recorded as completed until the account holder supplies the measurement ID and verifies actual Realtime events.
+
 ## Cloud deployment roadmap
 
 See [cloud account and local tooling setup](docs/cloud-setup.md) for the prerequisite commands and onboarding details.
