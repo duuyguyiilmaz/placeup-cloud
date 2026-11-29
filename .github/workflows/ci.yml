@@ -37,6 +37,7 @@ jobs:
           npm --prefix frontend test
       - name: Build and check deployment packages
         run: |
+          node --check scripts/cloud.mjs
           npm --prefix backend run build
           npm --prefix lambda run build
           npm --prefix lambda/dist ci --omit=dev --include=optional --os=linux --cpu=x64 --libc=glibc --ignore-scripts

@@ -83,6 +83,7 @@ placeup-cloud/
 │   ├── azure/             Entra registrations and Free-tier frontend hosting
 │   └── aws/               API, DynamoDB, runtime IAM and log retention
 ├── docs/                  Tooling, authentication and bootstrap guidance
+├── scripts/cloud.mjs      Shared CI configuration, OIDC, deployment and hosting checks
 ├── .github/
 │   └── workflows/         GitHub Actions; kept at the repository root
 ├── README.md
@@ -90,6 +91,8 @@ placeup-cloud/
 ```
 
 Application code, Terraform and GitHub Actions are in the same repository. The prerequisite stacks are in `infra/bootstrap/azure/` and `infra/bootstrap/aws/`; see their [bootstrap instructions](infra/bootstrap/README.md). `infra/ci/` contains the separate identity bootstrap. Application resources use separate Azure/AWS stacks and remote state keys. See [application setup](docs/application-setup.md).
+
+Each Terraform stack keeps its configuration in one `main.tf`. Bootstrap creates the budgets and private remote-state storage; the separate CI setup creates the OIDC identities needed before deployment can run. These are active prerequisites, not temporary files. Deployment utilities are consolidated into the single `scripts/cloud.mjs` helper.
 
 ## Deployed multi-cloud architecture
 

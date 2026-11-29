@@ -63,7 +63,7 @@ jobs:
           npm --prefix frontend ci
           npm install --prefix .local-tools/swa-cli --save-exact @azure/static-web-apps-cli@2.1.0 --ignore-scripts --no-audit --no-fund
       - name: Verify immutable OIDC subject
-        run: node scripts/check-oidc-subject.mjs
+        run: node scripts/cloud.mjs verify-oidc
       - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -77,7 +77,7 @@ jobs:
           role-session-name: placeup-${{ github.run_id }}
       - name: Prepare Azure public inputs and initialize remote state
         run: |
-          node scripts/ci-config.mjs azure
+          node scripts/cloud.mjs config-azure
           terraform -chdir=infra/azure init -input=false -lockfile=readonly -backend-config=backend.local.hcl
       - name: Plan Azure
         run: terraform -chdir=infra/azure plan -input=false -lock-timeout=5m -out=azure-ci.tfplan
@@ -92,7 +92,7 @@ jobs:
         run: terraform -chdir=infra/azure apply -input=false -lock-timeout=5m azure-ci.tfplan
       - name: Prepare AWS inputs from the current Azure outputs
         run: |
-          node scripts/ci-config.mjs aws
+          node scripts/cloud.mjs config-aws
           terraform -chdir=infra/aws init -input=false -lockfile=readonly -backend-config=backend.local.hcl
       - name: Plan AWS
         run: terraform -chdir=infra/aws plan -input=false -lock-timeout=5m -out=aws-ci.tfplan
@@ -107,12 +107,12 @@ jobs:
         run: terraform -chdir=infra/aws apply -input=false -lock-timeout=5m aws-ci.tfplan
       - name: Configure and build frontend
         run: |
-          node scripts/ci-config.mjs frontend
+          node scripts/cloud.mjs config-frontend
           npm --prefix frontend run build
       - name: Deploy Azure frontend after main merge
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: node scripts/deploy-frontend-ci.mjs
+        run: node scripts/cloud.mjs deploy
       - name: Check published hosting after deployment
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
-          FRONTEND_URL="$(node -p "JSON.parse(require('fs').readFileSync('.local-tools/ci-hosting.json')).url")" node scripts/check-hosting.mjs
+          FRONTEND_URL="$(node -p "JSON.parse(require('fs').readFileSync('.local-tools/ci-hosting.json')).url")" node scripts/cloud.mjs check-hosting
