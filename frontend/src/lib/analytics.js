@@ -3,17 +3,6 @@ export const analyticsConfigured = /^G-[A-Z0-9]{6,20}$/.test(measurementId);
 const storageKey = 'placeup.analytics-choice';
 let currentChoice;
 let started = false;
-let scriptStatus = 'not loaded';
-const recentEvents = [];
-export const analyticsDiagnosticsEnabled = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('analytics-check') === '1';
-
-function notifyDiagnostics() {
-  if (analyticsDiagnosticsEnabled) window.dispatchEvent(new Event('placeup:analytics-status'));
-}
-
-export function analyticsDiagnostics() {
-  return { measurementId, configured: analyticsConfigured, choice: analyticsChoice() || 'not chosen', scriptStatus, events: recentEvents.map(event => ({ ...event })) };
-}
 
 export function analyticsChoice() {
   if (currentChoice) return currentChoice;
@@ -46,17 +35,12 @@ export function startAnalytics() {
   script.id = 'placeup-analytics';
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
-  scriptStatus = 'loading';
-  script.onload = () => { scriptStatus = 'loaded'; notifyDiagnostics(); };
-  script.onerror = () => { scriptStatus = 'failed to load (network or browser blocking)'; notifyDiagnostics(); };
   document.head.appendChild(script);
-  notifyDiagnostics();
 }
 
 export function setAnalyticsChoice(choice) {
   currentChoice = choice;
   try { localStorage.setItem(storageKey, choice); } catch { /* Respect this choice in memory if storage is unavailable. */ }
-  notifyDiagnostics();
   if (choice === 'granted') startAnalytics();
   else if (started) {
     window.gtag?.('consent', 'update', { analytics_storage: 'denied' });
@@ -72,24 +56,11 @@ export function setAnalyticsChoice(choice) {
 }
 
 export function track(name, values) {
-  let diagnostic;
-  if (analyticsDiagnosticsEnabled && ['reservation_created', 'photo_uploaded'].includes(name)) {
-    diagnostic = { name, status: 'checking' };
-    recentEvents.unshift(diagnostic);
-    recentEvents.splice(10);
-  }
-  const status = value => { if (diagnostic) { diagnostic.status = value; notifyDiagnostics(); } };
   try {
     const parameters = eventParameters(name, values);
-    if (!parameters) { status('not queued: invalid event parameters'); return false; }
-    if (!analyticsConfigured) { status('not queued: measurement ID missing'); return false; }
-    if (analyticsChoice() !== 'granted') { status('not queued: statistics permission not granted'); return false; }
+    if (!parameters || !analyticsConfigured || analyticsChoice() !== 'granted') return false;
     startAnalytics();
-    status('queued for Google tag');
-    window.gtag('event', name, {
-      ...parameters, send_to: measurementId,
-      ...(diagnostic ? { event_callback: () => status('Google tag callback received'), event_timeout: 5000 } : {}),
-    });
+    window.gtag('event', name, { ...parameters, send_to: measurementId });
     return true;
-  } catch { status('not queued: analytics error'); return false; } // Analytics must never interrupt a successful booking or upload.
+  } catch { return false; } // Analytics must never interrupt a successful booking or upload.
 }

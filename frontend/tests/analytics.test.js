@@ -17,7 +17,7 @@ test('unknown events and invalid parameters are excluded; missing analytics conf
   assert.equal(track('reservation_created', { placeId: 3, participants: 2 }), false);
 });
 
-test('configured analytics respects consent and reports blocked scripts without claiming delivery', async () => {
+test('configured analytics respects consent, excludes private parameters and tolerates tag errors', async () => {
   const original = Object.fromEntries(['window', 'document', 'localStorage'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   const scripts = [];
   const storage = new Map();
@@ -30,30 +30,20 @@ test('configured analytics respects consent and reports blocked scripts without 
     configured.startAnalytics();
     assert.equal(scripts.length, 0);
     assert.equal(configured.track('reservation_created', { placeId: 3, participants: 2 }), false);
-    assert.match(configured.analyticsDiagnostics().events[0].status, /permission not granted/);
     assert.equal(window.dataLayer, undefined);
 
     configured.setAnalyticsChoice('granted');
     configured.startAnalytics();
     assert.equal(scripts.length, 1, 'start must be idempotent');
-    assert.equal(configured.analyticsDiagnostics().scriptStatus, 'loading');
-    scripts[0].onerror();
-    assert.match(configured.analyticsDiagnostics().scriptStatus, /failed to load/);
-    scripts[0].onload();
-    assert.equal(configured.analyticsDiagnostics().scriptStatus, 'loaded');
     assert.equal(configured.track('photo_uploaded', { placeId: 3, contentType: 'image/png', email: 'excluded@example.invalid' }), true);
     const event = Array.from(window.dataLayer.at(-1));
     assert.equal(event[0], 'event');
     assert.equal(event[1], 'photo_uploaded');
     assert.equal(event[2].send_to, 'G-TEST123456');
     assert.equal(event[2].email, undefined);
-    assert.equal(configured.analyticsDiagnostics().events[0].status, 'queued for Google tag');
-    event[2].event_callback();
-    assert.equal(configured.analyticsDiagnostics().events[0].status, 'Google tag callback received');
-    assert.ok(!JSON.stringify(configured.analyticsDiagnostics()).includes('excluded@example.invalid'));
-    const snapshot = configured.analyticsDiagnostics();
-    snapshot.events[0].status = 'tampered';
-    assert.notEqual(configured.analyticsDiagnostics().events[0].status, 'tampered');
+    assert.equal(event[2].event_callback, undefined);
+    window.gtag = () => { throw new Error('Tag unavailable'); };
+    assert.equal(configured.track('reservation_created', { placeId: 3, participants: 2 }), false);
   } finally {
     for (const [key, descriptor] of Object.entries(original)) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor);

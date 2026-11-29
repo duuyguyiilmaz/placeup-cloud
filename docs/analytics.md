@@ -14,7 +14,7 @@ Set the ignored `frontend/.env.local` value `VITE_GA_MEASUREMENT_ID=G-...` for l
 
 The main app offers **Allow statistics** or **No thanks**. Until opt-in, it neither loads the Google tag nor queues custom events. **Privacy preferences** in the footer reopens the choice. Withdrawal removes this app's GA cookies and reloads without the tag. Microsoft callbacks do not import analytics code.
 
-Only these successful real operations call the event helper; the browser-only demo does not:
+Only these successful real operations call the event helper:
 
 | Event | Trigger | Explicit parameters |
 | --- | --- | --- |
@@ -25,6 +25,6 @@ Custom parameters exclude names, email, notes, booking references, dates, origin
 
 ## Required actual verification
 
-If custom events are missing, open the same production site with `?analytics-check=1` before its hash route. The optional **Analytics connection check** panel shows the deployed measurement ID, the current statistics choice, script load/error state and up to ten custom-event attempts in this tab's memory. It records only the two allowlisted event names and status text; it does not create test events or store identities, parameters or history. A Google tag callback can also run on timeout and is **not** evidence of Google receipt. The ordinary site hides the panel and does not attach diagnostic callbacks. Check the panel before repeating operations to avoid unnecessary reservations or uploads.
+The temporary **Analytics connection check** panel and its event-history callbacks were removed after both events were verified, as requested by the account holder. Old `?analytics-check=1` links no longer display a diagnostic panel. Analytics remains active after opt-in. If events are missing, check the statistics choice, site-specific content blocking and the correct GA4 property; the observed uBlock Origin Lite issue is recorded above.
 
 On the published app, opt in, sign in with Microsoft and create a real sample reservation, then upload a valid small photo. In the corresponding property's **Realtime** report, verify both exact event names. Save screenshots and show this during the demo video. Unit tests and seeing the tag in a built file do not prove Google received an event. General instructions: [GA4 events](https://developers.google.com/analytics/devguides/collection/ga4/events), [Google consent setup](https://developers.google.com/tag-platform/security/guides/consent).

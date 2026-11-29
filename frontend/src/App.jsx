@@ -10,7 +10,6 @@ import { createDraft, validateReservation } from './lib/reservations.js';
 import { api } from './lib/api.js';
 import { cloudConfigured, microsoftSignIn, microsoftSignOut, restoreMicrosoftSession } from './lib/auth.js';
 import AnalyticsConsent from './components/AnalyticsConsent.jsx';
-import AnalyticsDiagnostics from './components/AnalyticsDiagnostics.jsx';
 import { analyticsConfigured, track } from './lib/analytics.js';
 
 const protectedPages = new Set(['reservations', 'photos', 'reserve']);
@@ -146,7 +145,6 @@ export default function App() {
       </nav>
       <div className="nav-right">{user ? <><span className="signed-in-name"><Icon name="user" />{user.name}</span><button className="button button-light button-small" onClick={signOut} disabled={signingOut}>{signingOut ? 'Signing out...' : 'Sign out'}</button></> : <a className="button button-small" href="#login">Sign in</a>}</div>
     </div></header>
-    <AnalyticsDiagnostics />
     <main id="main-content" className={`content ${page === 'login' ? 'content-auth' : ''}`} ref={main} tabIndex="-1">
       {operationError && <p className="form-error" role="alert">{operationError}</p>}
       {authError && page !== 'login' && <p className="form-error" role="alert">{authError} <a href="#login">Sign in again</a></p>}

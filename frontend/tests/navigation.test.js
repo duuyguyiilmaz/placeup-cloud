@@ -21,6 +21,7 @@ after(async () => {
 
 test('landing screen has one places list, two bookable venues and three main destinations', () => {
   window.location.hash = '';
+  window.location.search = '?analytics-check=1';
   const html = renderToStaticMarkup(createElement(App));
   assert.equal((html.match(/class="place-card"/g) ?? []).length, 2);
   for (const text of ['The Green Room', 'Common Ground', 'My reservations', 'My photos']) assert.ok(html.includes(text));
@@ -30,6 +31,7 @@ test('landing screen has one places list, two bookable venues and three main des
   const navigation = /<nav class="main-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html)[1];
   assert.doesNotMatch(navigation, /Favorites|Discover|Find a place|Meeting spaces/i);
   assert.doesNotMatch(html, /Try the demo|View place|out of 5|heart-button/i);
+  assert.doesNotMatch(html, /Analytics connection check|Measurement ID|analytics-diagnostics/);
 });
 
 test('protected destinations require Microsoft sign-in, including the old profile link', () => {
