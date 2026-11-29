@@ -14,6 +14,7 @@ Live app: <https://yellow-forest-0a632340f.6.azurestaticapps.net>. Sign-in is li
 - Microsoft Entra sign-in using MSAL authorization code + PKCE; API Gateway and Lambda validate API access tokens. Without cloud configuration, an explicitly labeled browser-only demo remains available.
 - Profile editing, favorites and reservations persist in DynamoDB for Microsoft users; the fallback demo stores data only in memory.
 - Reservation form, date/capacity/availability validation, review dialog, final confirmation, reservation history, cancellation confirmation, and booking again.
+- Clear cancelled reservation history after an explicit confirmation, in batches of up to 100 selected records. Backend transactions restrict deletion to the signed-in owner's cancelled records and preserve confirmed reservations and slot locks.
 - Saving a place or opening protected account/booking screens prompts sign-in and resumes the requested action afterward.
 - Reservations use Istanbul dates/times. Real API writes enforce booking constraints and atomically lock a room/date/time; cancellation releases the matching lock. No real venue is booked and no payment is collected.
 - Accessible native dialogs, keyboard focus indicators, and mobile layouts.

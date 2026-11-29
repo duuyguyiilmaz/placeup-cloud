@@ -123,7 +123,7 @@ resource "aws_apigatewayv2_route" "health" {
 }
 
 resource "aws_apigatewayv2_route" "authenticated" {
-  for_each = toset(["GET /me", "PATCH /me", "GET /reservations", "POST /reservations", "GET /availability", "POST /reservations/{id}/cancel", "GET /reservations/{id}/receipt", "GET /photos", "POST /photos"])
+  for_each = toset(["GET /me", "PATCH /me", "GET /reservations", "POST /reservations", "POST /reservations/clear-cancelled", "GET /availability", "POST /reservations/{id}/cancel", "GET /reservations/{id}/receipt", "GET /photos", "POST /photos"])
 
   api_id               = aws_apigatewayv2_api.app.id
   route_key            = each.value

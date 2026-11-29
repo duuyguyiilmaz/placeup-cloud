@@ -86,5 +86,20 @@ export function createStore(tableName, client = DynamoDBDocumentClient.from(new 
       }
       return { ...publicBooking(booking), status: 'cancelled' };
     },
+    async clearCancelledBookings(userId, ids) {
+      try {
+        await transact(ids.map(id => ({ Delete: {
+          TableName: tableName, Key: bookingKey(userId, id),
+          // Missing rows are harmless on retry. Never delete a confirmed booking or slot lock.
+          ConditionExpression: 'attribute_not_exists(pk) OR #status = :cancelled',
+          ExpressionAttributeNames: { '#status': 'status' },
+          ExpressionAttributeValues: { ':cancelled': 'cancelled' },
+        } })));
+      } catch (error) {
+        if (conflict(error)) throw new HttpError(409, 'Only cancelled reservations can be removed. Refresh your reservations and try again.');
+        throw error;
+      }
+      return ids;
+    },
   };
 }

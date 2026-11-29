@@ -104,6 +104,7 @@
 .account-nav a:hover, .account-nav button:hover { background: #eff2e8; }
 .account-nav a[aria-current=page] { background: #e9efdf; color: #2e573b; font-weight: 700; }
 .account-main h1 { font-size: clamp(2.1rem, 3.5vw, 2.7rem); }
+.history-actions { display: flex; justify-content: flex-end; margin-bottom: 18px; }
 .account-main > .intro { margin-top: 14px; margin-bottom: 28px; }
 .profile-form { max-width: 650px; padding: 30px; }
 .profile-identity { display: flex; align-items: flex-start; gap: 12px; padding: 20px 0; margin-top: 10px; }

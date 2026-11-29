@@ -23,6 +23,11 @@ function fixture() {
       item.booking = { ...item.booking, status: 'cancelled' };
       return item.booking;
     },
+    async clearCancelledBookings(owner, ids) {
+      if (ids.some(id => { const item = owned.get(id); return item?.owner === owner && item.booking.status !== 'cancelled'; })) throw new HttpError(409, 'Only cancelled reservations can be removed.');
+      for (const id of ids) if (owned.get(id)?.owner === owner) owned.delete(id);
+      return ids;
+    },
   };
   const app = owner => createApp({ authenticate: async () => ({ id: owner, name: 'Test' }), store, now: () => new Date('2026-11-28T08:00:00Z'), logError: () => {} });
   return { app, calls };
@@ -32,6 +37,7 @@ test('only health is accessible without authentication', async () => {
   const app = createApp({ authenticate: async () => { throw new HttpError(401, 'Sign in.'); }, store: {} });
   assert.equal((await app(request('GET', '/health'))).statusCode, 200);
   assert.equal((await app(request('GET', '/reservations'))).statusCode, 401);
+  assert.equal((await app(request('POST', '/reservations/clear-cancelled', { ids: [] }))).statusCode, 401);
 });
 
 test('server ignores forged owner/status/reference and isolates users for listing and cancellation', async () => {
@@ -64,4 +70,38 @@ test('surfaces a booking conflict and permits the slot after cancellation', asyn
   assert.equal((await app('bob')(request('POST', '/reservations', valid))).statusCode, 409);
   await app('alice')(request('POST', `/reservations/${first.id}/cancel`));
   assert.equal((await app('bob')(request('POST', '/reservations', valid))).statusCode, 201);
+});
+
+test('clears only the signed-in user cancelled history; retries are harmless and confirmed bookings survive', async () => {
+  const { app } = fixture();
+  const create = async (owner, time) => JSON.parse((await app(owner)(request('POST', '/reservations', { ...valid, time }))).body).booking;
+  const cancelled = await create('alice', '10:00');
+  await app('alice')(request('POST', `/reservations/${cancelled.id}/cancel`));
+  const active = await create('alice', '11:00');
+  const other = await create('bob', '10:00');
+  await app('bob')(request('POST', `/reservations/${other.id}/cancel`));
+  const remove = request('POST', '/reservations/clear-cancelled', { ids: [cancelled.id, other.id], userId: 'bob' });
+  assert.equal((await app('alice')(remove)).statusCode, 200);
+  assert.equal((await app('alice')(remove)).statusCode, 200);
+  assert.deepEqual(JSON.parse((await app('alice')(request('GET', '/reservations'))).body).bookings, [active]);
+  assert.deepEqual(JSON.parse((await app('bob')(request('GET', '/reservations'))).body).bookings.map(item => item.id), [other.id]);
+  assert.equal((await app('bob')(request('POST', '/reservations', valid))).statusCode, 201);
+});
+
+test('clearing a batch containing an active booking fails without removing cancelled history', async () => {
+  const { app } = fixture();
+  const cancelled = JSON.parse((await app('alice')(request('POST', '/reservations', valid))).body).booking;
+  await app('alice')(request('POST', `/reservations/${cancelled.id}/cancel`));
+  const active = JSON.parse((await app('alice')(request('POST', '/reservations', valid))).body).booking;
+  assert.equal((await app('alice')(request('POST', '/reservations/clear-cancelled', { ids: [cancelled.id, active.id] }))).statusCode, 409);
+  assert.equal(JSON.parse((await app('alice')(request('GET', '/reservations'))).body).bookings.length, 2);
+  assert.equal((await app('bob')(request('POST', '/reservations', valid))).statusCode, 409);
+});
+
+test('history clearing rejects malformed, duplicate and oversized selections', async () => {
+  const { app } = fixture();
+  const id = 'PU-11111111-1111-4111-8111-111111111111';
+  for (const ids of [undefined, [], 'all', [id, id], ['PU-' + '-'.repeat(36)], [42], Array(101).fill(id)]) {
+    assert.equal((await app('alice')(request('POST', '/reservations/clear-cancelled', { ids }))).statusCode, 400);
+  }
 });

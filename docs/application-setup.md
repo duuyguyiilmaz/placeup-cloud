@@ -10,6 +10,8 @@ MSAL v5 popup/silent flows use the bundled `/auth-redirect.html` bridge, served 
 
 API Gateway and the backend both validate the access token. The backend additionally requires the configured frontend's authorized-party claim. Requests cannot choose another owner or set their own booking reference/status. Availability exposes time labels only. Changing an email or display name cannot change data ownership.
 
+In **My reservations**, **Clear cancelled history** opens a confirmation showing the number of selected cancelled records (up to 100 per operation). Confirming calls the authenticated `POST /reservations/clear-cancelled` endpoint with that exact selection. One DynamoDB transaction deletes only booking keys in the token-derived owner's partition, conditioned on cancelled status or an already-missing record for safe retries. A confirmed record rejects the whole transaction. Slot locks are untouched. This permanently removes cancelled history; it does not cancel active bookings. After clearing, refresh the page to verify the selected records remain absent.
+
 This is a single-tenant project: the current account holder can sign in through the personal Microsoft identity that is already a member of this Azure directory. An arbitrary Microsoft account outside this directory will not automatically have access. Arrange instructor membership/guest access for the final demo if needed.
 
 Official references: [MSAL sign-in](https://learn.microsoft.com/en-us/entra/msal/javascript/browser/login-user), [MSAL v5 redirect bridge](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-browser/docs/redirect-bridge.md), [AWS JWT authorizers](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html).

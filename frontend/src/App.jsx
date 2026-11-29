@@ -212,6 +212,20 @@ export default function App() {
     return {};
   }
 
+  async function clearCancelledHistory(ids) {
+    if (!user) return { error: 'Sign in before clearing reservation history.' };
+    try {
+      const removedIds = user.mode === 'microsoft'
+        ? (await api('/reservations/clear-cancelled', { method: 'POST', body: { ids } })).removedIds
+        : ids;
+      const removed = new Set(removedIds);
+      setBookings(previous => previous.filter(booking => booking.status !== 'cancelled' || !removed.has(booking.id)));
+      setBookingMessage('Selected cancelled reservations have been removed from your history.');
+      setAnnouncement('Cancelled reservation history cleared.');
+      return {};
+    } catch (error) { return { error: error.message }; }
+  }
+
   async function updateUser(nextUser) {
     try {
       if (user.mode === 'microsoft') setUser((await api('/me', { method: 'PATCH', body: { name: nextUser.name } })).user);
@@ -280,7 +294,7 @@ export default function App() {
         </>}
         {page === 'login' && <AuthPage onDemoSignIn={signInToDemo} onMicrosoftSignIn={signInWithMicrosoft} configured={cloudConfigured} busy={authBusy} error={authError} />}
         {page === 'reserve' && <ReservationPage place={bookingPlace} draft={draft} setDraft={setDraft} bookings={bookings} onCreate={createBooking} demo={user.mode === 'demo'} />}
-        {['profile', 'reservations'].includes(page) && <AccountPage key={`${page}:${user.id || user.mode}`} page={page} user={user} onUpdateUser={updateUser} onSignOut={signOut} signingOut={signingOut} bookings={bookings} places={places} onCancel={cancelBooking} onBookAgain={startBooking} announcement={bookingMessage} />}
+        {['profile', 'reservations'].includes(page) && <AccountPage key={`${page}:${user.id || user.mode}`} page={page} user={user} onUpdateUser={updateUser} onSignOut={signOut} signingOut={signingOut} bookings={bookings} places={places} onCancel={cancelBooking} onClearCancelled={clearCancelledHistory} onBookAgain={startBooking} announcement={bookingMessage} />}
       </main>
 
       <AnalyticsConsent /><footer className="site-footer">{analyticsConfigured && <button className="text-button" type="button" onClick={() => window.dispatchEvent(new Event('placeup:privacy-preferences'))}>Privacy preferences</button>}<span>PlaceUp · Find your kind of place.</span><span>{user?.mode === 'demo' ? 'Local demo · Plans reset on refresh or sign-out.' : 'Istanbul, one good place at a time.'}</span></footer>

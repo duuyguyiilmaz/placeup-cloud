@@ -29,9 +29,15 @@ try {
   await freshStore.cancelBooking(owners[winner], records[winner].id);
   assert.deepEqual(await freshStore.busyTimes(placeId, '2099-12-31'), []);
   await freshStore.createBooking(owners[loser], records[loser]);
+  await assert.rejects(() => freshStore.clearCancelledBookings(owners[loser], [records[loser].id]), error => error.status === 409);
+  await freshStore.clearCancelledBookings(owners[winner], [records[winner].id, records[loser].id]);
+  assert.equal((await createStore(table, client).listBookings(owners[winner])).length, 0);
+  assert.equal((await freshStore.listBookings(owners[loser])).length, 1);
+  assert.deepEqual(await freshStore.busyTimes(placeId, '2099-12-31'), ['17:00']);
+  await freshStore.clearCancelledBookings(owners[winner], [records[winner].id]);
   await freshStore.updateProfile(owners[winner], { name: 'Integration test', favorites: [1, 3] });
   assert.deepEqual((await freshStore.getProfile(owners[winner])).favorites, [1, 3]);
-  console.log('PASS: persistent reads, atomic competing bookings, owner isolation, cancellation, rebooking and profile persistence.');
+  console.log('PASS: persistent reads, atomic competing bookings, owner isolation, cancellation, rebooking, safe cancelled-history clearing and profile persistence.');
 } finally {
   const keys = [
     ...records.map((record, i) => ({ pk: `USER#${owners[i]}`, sk: `BOOKING#${record.id}` })),

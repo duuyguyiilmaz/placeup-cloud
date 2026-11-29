@@ -49,6 +49,13 @@ export function createApp({ authenticate, store, photos, receipts, now = () => n
         return response(200, { user: { id: identity.id, name: profile.name || identity.name, mode: 'microsoft' }, favorites: profile.favorites ?? [] });
       }
       if (method === 'GET' && path === '/reservations') return response(200, { bookings: await store.listBookings(identity.id) });
+      if (method === 'POST' && path === '/reservations/clear-cancelled') {
+        const { ids } = bodyOf(event);
+        if (!Array.isArray(ids) || ids.length < 1 || ids.length > 100 || new Set(ids).size !== ids.length || ids.some(id => typeof id !== 'string' || !/^PU-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id))) {
+          throw new HttpError(400, 'Choose between 1 and 100 distinct cancelled reservations.');
+        }
+        return response(200, { removedIds: await store.clearCancelledBookings(identity.id, ids) });
+      }
       if (method === 'GET' && path === '/availability') {
         const { placeId, date } = event.queryStringParameters ?? {};
         if (!bookablePlaces.has(Number(placeId))) throw new HttpError(400, 'Choose a reservable place.');
