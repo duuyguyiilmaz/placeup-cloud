@@ -37,6 +37,8 @@ Verified on 2026-11-29:
 
 Application provider lock files include verified Windows/Linux hashes; package verification remains enabled. See [deployment evidence](evidence/deployment-2026-11-29.json).
 
+On 2026-11-30, the infrastructure/helper consolidation was finalized through [PR #3](https://github.com/duuyguyiilmaz/placeup-cloud/pull/3). Its [successful PR run](https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46308320779) passed all 49 tests and five Terraform validations; both cloud plans reported no changes. The [successful main deployment](https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46395909438) then verified the combined helper's OIDC/configuration commands, cloud plan/apply, frontend publication and live hosting checks. Terraform source files were reduced from 25 to five, and root deployment helpers from five to one, retaining the existing resource addresses and remote-state keys.
+
 ## Teardown
 
 Preserve the CI identities and state access until application teardown is complete. Capture evidence, review application destroy plans and empty the versioned photo bucket before application destruction. Destroy the CI bootstrap using the original administrator sessions afterward, then destroy budget/state bootstrap last. Removing Graph/RBAC grants or OIDC trust before application teardown disables the workflow.
