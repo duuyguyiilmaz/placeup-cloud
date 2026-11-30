@@ -24,9 +24,9 @@ Live app: <https://yellow-forest-0a632340f.6.azurestaticapps.net>. Sign-in is li
 - `infra/bootstrap/` contains the budget and private Azure Blob remote-state setup. Account/email inputs and temporary credentials stay outside source control.
 - Bootstrap is applied: both budgets exist and both Terraform bootstrap states are stored remotely in a private Azure Blob container in North Europe. Both canonical stacks returned no-change plans after migration; see [execution status](infra/bootstrap/README.md#execution-status--2026-11-28). Local state backups and private runtime configuration remain ignored.
 - GitHub Actions also runs backend token/ownership/booking tests and checks Terraform formatting/validation for both bootstrap and both application stacks without cloud credentials.
-- Two workflow files keep CI and cloud deployment together: `ci.yml` runs application/Terraform checks and calls `deploy.yml` for trusted PR plans or `main` deployment after all checks pass. Verified Lambda packages are reused rather than tested and built again; see [CI/CD](docs/ci-cd.md).
+- Two workflow files keep CI and cloud deployment together: `ci.yml` runs application/Terraform checks and calls `deploy.yml` for trusted PR plans or `main` deployment after all checks pass. Verified Lambda packages are reused rather than tested and built again; see [CI/CD](docs/architecture.md#cicd).
 
-Azure Free-tier hosting, private S3 uploads, a separate S3-triggered thumbnail Lambda, and the runtime Secrets Manager signing key are deployed. The account holder verified upload, generated preview and persistence after refresh on the live site; see [photo checks](docs/photos.md) and [runtime secrets](docs/secrets.md). GitHub OIDC PR plans and actual main-merge deployment are verified; see [successful runs](docs/ci-cd.md). GA4 is configured and published; the account holder verified both custom events in Realtime. On 2026-11-29, the account holder also verified local sign-in/sign-out, persistent reservations/cancellation, live Azure sign-in with existing reservations, and the signed-confirmation download. Submission still needs fresh cost screenshots, team details and the demo recording.
+Azure Free-tier hosting, private S3 uploads, a separate S3-triggered thumbnail Lambda, and the runtime Secrets Manager signing key are deployed. The account holder verified upload, generated preview and persistence after refresh on the live site; see [photo checks](docs/architecture.md#private-photos) and [runtime secrets](docs/architecture.md#runtime-secret). GitHub OIDC PR plans and actual main-merge deployment are verified; see [successful runs](docs/architecture.md#cicd). GA4 is configured and published; the account holder verified both custom events in Realtime. On 2026-11-29, the account holder also verified local sign-in/sign-out, persistent reservations/cancellation, live Azure sign-in with existing reservations, and the signed-confirmation download. Submission still needs fresh cost screenshots, team details and the demo recording.
 
 ## Run locally
 
@@ -58,7 +58,7 @@ Run the reservation-rule tests:
 npm.cmd test
 ```
 
-For Microsoft sign-in and persistent reservations, follow [application setup](docs/application-setup.md). Configure public values in an ignored `frontend/.env.local`, restart Vite and choose **Continue with Microsoft**. The app is single-tenant; use an account belonging to the configured directory.
+For Microsoft sign-in and persistent reservations, follow [application setup](docs/setup.md). Configure public values in an ignored `frontend/.env.local`, restart Vite and choose **Continue with Microsoft**. The app is single-tenant; use an account belonging to the configured directory.
 
 For the demonstration, open **Places**, select **Reserve**, sign in with Microsoft if prompted, choose a future date/time and participants, then choose **Review reservation → Confirm reservation**. **My reservations** provides refresh-persistent bookings, confirmation downloads, cancellation and cancelled-history clearing. **My photos** provides upload, generated previews and permanent photo clearing. Availability comes from the deployed API. Microsoft configuration is required for these real operations.
 
@@ -82,7 +82,7 @@ placeup-cloud/
 │   ├── ci/                 GitHub OIDC identities and scoped deployment roles
 │   ├── azure/             Entra registrations and Free-tier frontend hosting
 │   └── aws/               API, DynamoDB, runtime IAM and log retention
-├── docs/                  Tooling, authentication and bootstrap guidance
+├── docs/                  Architecture, setup, costs, demo and verification evidence
 ├── scripts/cloud.mjs      Shared CI configuration, OIDC, deployment and hosting checks
 ├── .github/
 │   └── workflows/         GitHub Actions; kept at the repository root
@@ -90,7 +90,7 @@ placeup-cloud/
 └── .gitignore
 ```
 
-Application code, Terraform and GitHub Actions are in the same repository. The prerequisite stacks are in `infra/bootstrap/azure/` and `infra/bootstrap/aws/`; see their [bootstrap instructions](infra/bootstrap/README.md). `infra/ci/` contains the separate identity bootstrap. Application resources use separate Azure/AWS stacks and remote state keys. See [application setup](docs/application-setup.md).
+Application code, Terraform and GitHub Actions are in the same repository. The prerequisite stacks are in `infra/bootstrap/azure/` and `infra/bootstrap/aws/`; see their [bootstrap instructions](infra/bootstrap/README.md). `infra/ci/` contains the separate identity bootstrap. Application resources use separate Azure/AWS stacks and remote state keys. See [application setup](docs/setup.md).
 
 Each Terraform stack keeps its configuration in one `main.tf`. Bootstrap creates the budgets and private remote-state storage; the separate CI setup creates the OIDC identities needed before deployment can run. These are active prerequisites, not temporary files. Deployment utilities are consolidated into the single `scripts/cloud.mjs` helper.
 
@@ -116,11 +116,11 @@ Azure hosts the browser frontend; it calls the backend hosted on AWS. AWS provid
 
 Implemented custom events: `reservation_created` and `photo_uploaded`, emitted only after successful real operations and visitor opt-in. The supplied measurement ID is deployed; the account holder verified both events in Realtime on 2026-11-29. Custom parameters exclude identities, notes, filenames, booking references and signed URLs.
 
-GA4 account/property/web-stream setup is handled manually in the account holder's Google session. The supplied measurement ID is configured and deployed. Event code, deployment configuration and actual Realtime verification are documented in [activation and verification](docs/analytics.md). uBlock Origin Lite initially blocked analytics; both events appeared after the account holder disabled filtering for the demo site.
+GA4 account/property/web-stream setup is handled manually in the account holder's Google session. The supplied measurement ID is configured and deployed. Event code, deployment configuration and actual Realtime verification are documented in [activation and verification](docs/architecture.md#analytics). uBlock Origin Lite initially blocked analytics; both events appeared after the account holder disabled filtering for the demo site.
 
-## Cloud deployment roadmap
+## Cloud deployment
 
-See [cloud account and local tooling setup](docs/cloud-setup.md) for the prerequisite commands and onboarding details.
+See [cloud account and local tooling setup](docs/setup.md) for the prerequisite commands and onboarding details.
 
 1. Confirm Azure and AWS account access and create a USD 5 budget alert in each account before provisioning application resources.
 2. Implement the backend, Entra token validation, persistent bookings, and authorized uploads.
@@ -128,7 +128,7 @@ See [cloud account and local tooling setup](docs/cloud-setup.md) for the prerequ
 4. On pull requests, run application checks and Terraform plans; on merges to `main`, deploy using GitHub OIDC.
 5. Demonstrate the full flow, record costs, and destroy application resources after recording.
 
-Azure and AWS account signup, provider identity/payment verification, personal MFA enrollment and any default directory automatically created by the provider are manual onboarding prerequisites. They require the account holder's identity/billing interaction before Terraform can authenticate. See [manual account prerequisites](docs/cloud-setup.md#manual-account-prerequisites). Budget alerts, state storage, Entra application registrations, frontend hosting, the API, database, private photo storage, functions, queues, logs, runtime secret and deployment roles are managed with Terraform. No Azure/AWS application resources were created manually.
+Azure and AWS account signup, provider identity/payment verification, personal MFA enrollment and any default directory automatically created by the provider are manual onboarding prerequisites. They require the account holder's identity/billing interaction before Terraform can authenticate. See [manual account prerequisites](docs/setup.md#manual-account-prerequisites). Budget alerts, state storage, Entra application registrations, frontend hosting, the API, database, private photo storage, functions, queues, logs, runtime secret and deployment roles are managed with Terraform. No Azure/AWS application resources were created manually.
 
 ## Terraform state and manual setup exceptions
 
@@ -149,8 +149,8 @@ The following setup and publication steps are outside the Azure/AWS Terraform re
 | Step | How and why |
 | --- | --- |
 | Account/subscription signup, billing verification, personal MFA and CLI login | Completed by the account holder because they require personal identity, terms, payment or interactive authentication before infrastructure provisioning. Provider-created default directory setup belongs to this onboarding. |
-| GA4 property and web data stream | Created in the account holder's Google Analytics session to select reporting settings and complete account setup. The public measurement ID is deployment configuration; both custom events were verified. See [analytics](docs/analytics.md). |
-| GitHub repository, OIDC subject template and public Actions variables | Configured through Git/GitHub CLI as repository and deployment bootstrap settings. Azure/AWS federated identities and permissions are created by `infra/ci/`; no saved cloud access keys are used. See [CI/CD](docs/ci-cd.md). |
+| GA4 property and web data stream | Created in the account holder's Google Analytics session to select reporting settings and complete account setup. The public measurement ID is deployment configuration; both custom events were verified. See [analytics](docs/architecture.md#analytics). |
+| GitHub repository, OIDC subject template and public Actions variables | Configured through Git/GitHub CLI as repository and deployment bootstrap settings. Azure/AWS federated identities and permissions are created by `infra/ci/`; no saved cloud access keys are used. See [CI/CD](docs/architecture.md#cicd). |
 | Frontend build and artifact publication | Performed by the deployment scripts and GitHub Actions using Microsoft's CLI. Terraform creates the Static Web App hosting resource; the pipeline publishes the application files with a deployment token held only in the process environment. |
 
 Record and justify any further manual exception here before submission.

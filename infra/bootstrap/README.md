@@ -10,7 +10,7 @@ These stacks create account-wide monthly budget alerts first, then the private A
 - **Both bootstrap states are now remote** in the private `tfstate` container, under `bootstrap/azure.tfstate` and `bootstrap/aws.tfstate`. Authentication uses Microsoft Entra through Azure CLI; shared-key access and anonymous blob access are disabled, HTTPS is required, and blob versioning/7-day soft-delete are enabled.
 - Backend metadata and remote blob existence were checked. Both canonical stacks returned exit code **0** from `terraform plan -detailed-exitcode`: no pending changes after migration.
 - The old `.local-tools/bootstrap/` state files are ignored backups, not authoritative working copies. Each old directory contains `REMOTE-MIGRATED.txt`. Do not run applies from those directories.
-- At completion of this prerequisite bootstrap, no application resources had been created. Subsequent Entra/API/database work is documented in [application setup](../../docs/application-setup.md).
+- At completion of this prerequisite bootstrap, no application resources had been created. Subsequent Entra/API/database work is documented in [application setup](../../docs/setup.md).
 
 Budget notifications use the account holder's selected email, passed via `TF_VAR_notification_email` at runtime. Do not commit account IDs, email addresses, credentials or state files. Budgets alert at 80% and 100% actual spend and 100% forecast spend; they do not stop resources or cap charges. AWS tracks spend before credits/refunds. Azure uses the subscription billing currency, which must be verified after creation.
 

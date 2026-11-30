@@ -9,7 +9,7 @@ Budget/remote-state bootstrap is applied and verified. Deployed stacks provide E
 - `azure/`: Entra registrations/service principals, scope/pre-authorization, and Free-tier hosting with its exact callback.
 - `aws/`: authenticated API, database, private versioned photo storage, S3-triggered processor/failure queue, runtime signing secret and scoped runtime roles.
 
-Each stack has its own state key in the private Azure Blob backend. See [bootstrap](bootstrap/README.md), [application setup](../docs/application-setup.md), and [CI/CD](../docs/ci-cd.md). Provider lock files pin the validated providers.
+Each stack has its own state key in the private Azure Blob backend. See [bootstrap](bootstrap/README.md), [application setup](../docs/setup.md), and [CI/CD](../docs/architecture.md#cicd). Provider lock files pin the validated providers.
 
 Each stack has one `main.tf` containing its providers, inputs, resources and outputs. File consolidation preserves resource addresses, stack directories and all five remote-state keys. The example input/backend files support a fresh setup; provider lock files pin verified dependencies. The separate bootstrap stacks create the state backend and budgets, while `ci/` creates the deployment identities before application CI can authenticate. These prerequisites are managed by Terraform rather than left as manual cloud resources.
 

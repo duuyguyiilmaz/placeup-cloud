@@ -2,7 +2,7 @@
 
 Implemented and deployed on 2026-11-29. A synthetic S3 POST triggered the separate Lambda, generated a private 480x320 WebP and updated DynamoDB. The account holder also verified upload, preview and persistence after refresh on the published frontend.
 
-The function handles immutable source versions under `uploads/`. It validates actual bytes, rotates the image, strips metadata and writes WebP previews under `thumbnails/`, outside the trigger prefix. Duplicate completed events are ignored. Invalid images become failed records; transient AWS failures are retried, with exhausted failures sent to an encrypted SQS queue. See [photo implementation and verified checks](../docs/photos.md).
+The function handles immutable source versions under `uploads/`. It validates actual bytes, rotates the image, strips metadata and writes WebP previews under `thumbnails/`, outside the trigger prefix. Duplicate completed events are ignored. Invalid images become failed records; transient AWS failures are retried, with exhausted failures sent to an encrypted SQS queue. See [photo implementation and verified checks](../docs/architecture.md#private-photos).
 
 ## Build
 

@@ -9,7 +9,7 @@ The billing APIs returned these account-wide current-month totals:
 | AWS | Cost Explorer `UnblendedCost`, Nov 1 to Nov 30 exclusive | 0.0000000 |
 | Azure | Cost Management `ActualCost` / `PreTaxCost`, month to date | 0.0000572 |
 
-The sanitized [API evidence](evidence/costs-2026-11-29.json) excludes account identifiers and credentials. AWS marks the period as estimated. Current-month data is preliminary and recent deployments/usage may not yet be reflected; these figures are reported charges, not a final invoice or signup-credit balance. Capture fresh cloud-console cost screenshots before submission; those screenshots are still pending.
+The sanitized [API evidence](evidence.json) excludes account identifiers and credentials. AWS marks the period as estimated. Current-month data is preliminary and recent deployments/usage may not yet be reflected; these figures are reported charges, not a final invoice or signup-credit balance. Capture fresh cloud-console cost screenshots before submission; those screenshots are still pending.
 
 Later on 2026-11-29, a fresh AWS Cost Explorer query returned USD 0 again (`Estimated: true`). The account holder opened Azure Cost Analysis with the **This month** view and shared a screenshot showing **Storage < USD 0.01**, **Bandwidth USD 0.00**, and the `rg-placeup-tfstate` resource group. This supports a small remote-state storage charge; the screenshot does not provide a new exact API total. Save the console screenshots with the submission evidence before recording the demo.
 

@@ -28,9 +28,9 @@ The simplified frontend uses only three main destinations: **Places**, **My rese
 ## Required evidence
 
 - Live application URL: recorded above.
-- Actual PR-plan and main-deployment run URLs: verified in [CI/CD evidence](ci-cd.md).
+- Actual PR-plan and main-deployment run URLs: verified in [CI/CD evidence](architecture.md#cicd).
 - GA4 measurement ID configured and published; both Realtime event names verified by the account holder on 2026-11-29. Preserve screenshots for submission; keep uBlock Origin Lite set to No filtering for the demo site while showing opted-in analytics.
-- Actual cost API snapshot: [available](evidence/costs-2026-11-29.json); fresh console screenshots: pending.
+- Actual cost API snapshot: [available](evidence.json); fresh console screenshots: pending.
 - Final video URL: pending account-holder recording/upload.
 - Team member names and individual contributions: pending account-holder details; do not invent names.
 - Runtime signed-confirmation download: account holder confirmed successful file download on 2026-11-29.

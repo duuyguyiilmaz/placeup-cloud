@@ -1,0 +1,176 @@
+{
+  "consolidated_on": "2026-11-30",
+  "note": "Historical snapshots retain their original dates and test counts. Documentation consolidation did not rerun cloud or browser checks. Current deployment verification is recorded separately below.",
+  "cost_snapshot": {
+    "retrieved_on": "2026-11-29",
+    "billing_data_final": false,
+    "note": "Current-month reported charges; recent usage may not yet be included. Account-wide totals, not remaining signup-credit balances.",
+    "aws": {
+      "source": "AWS Cost Explorer GetCostAndUsage",
+      "metric": "UnblendedCost",
+      "period_start": "2026-11-01",
+      "period_end_exclusive": "2026-11-30",
+      "amount_usd": 0,
+      "estimated": true
+    },
+    "azure": {
+      "source": "Azure Cost Management Query API",
+      "type": "ActualCost",
+      "metric": "PreTaxCost",
+      "timeframe": "MonthToDate",
+      "amount_usd": 0.0000572,
+      "currency": "USD"
+    }
+  },
+  "initial_deployment": {
+    "verified_on": "2026-11-29",
+    "frontend_url": "https://yellow-forest-0a632340f.6.azurestaticapps.net",
+    "main_merge_commit": "a1382437e024eb39420a9bf24d717d2304002447",
+    "pull_request": "https://github.com/duuyguyiilmaz/placeup-cloud/pull/1",
+    "pull_request_cloud_plan": {
+      "url": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46268835245",
+      "conclusion": "success",
+      "azure_changes": 0,
+      "aws_updates": 2,
+      "resource_deletions": 0
+    },
+    "main_merge_deployment": {
+      "url": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46269265191",
+      "event": "push",
+      "conclusion": "success",
+      "oidc_clouds": [
+        "Azure",
+        "AWS"
+      ],
+      "terraform_apply_and_frontend_publish": true,
+      "public_hosting_auth_and_cors_checks": true,
+      "post_deployment_s3_event_pipeline_smoke": true
+    },
+    "unit_tests": {
+      "backend": 15,
+      "processor": 5,
+      "frontend": 12,
+      "total": 32
+    },
+    "terraform_stacks_validated": [
+      "bootstrap/azure",
+      "bootstrap/aws",
+      "ci",
+      "azure",
+      "aws"
+    ],
+    "signed_confirmation_download": {
+      "verified": true,
+      "verification_source": "Account-holder confirmed the Download confirmation file downloaded on 2026-11-29"
+    },
+    "ga4_status": "Both reservation_created and photo_uploaded verified in account-holder Realtime after disabling uBlock Origin Lite for this site.",
+    "ga4_activation": {
+      "run_url": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46270975423",
+      "conclusion": "success",
+      "measurement_id_present_in_live_bundle": true,
+      "analytics_excluded_from_microsoft_callback": true,
+      "realtime_events_verified": true,
+      "reservation_created_verified": true,
+      "reservation_created_observed_count": 1,
+      "photo_uploaded_verified": true,
+      "verification_source": "Account-holder reservation screenshot and subsequent photo-event confirmation in this conversation on 2026-11-29",
+      "diagnostics_deployment_url": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46273112888"
+    }
+  },
+  "frontend_simplification": {
+    "verified_on": "2026-11-29",
+    "implementation_commit": "4be8984c40ded1f530bc81296cd8af0a987841f4",
+    "deployment_url": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46290308427",
+    "deployment_conclusion": "success",
+    "main_destinations": [
+      "Places",
+      "My reservations",
+      "My photos"
+    ],
+    "reservable_venues": 2,
+    "retired_features": [
+      "favorites",
+      "duplicate discovery/search pages",
+      "marketing hero",
+      "ratings and review counts",
+      "profile editing",
+      "local demo login"
+    ],
+    "unit_tests": {
+      "backend": 26,
+      "processor": 7,
+      "frontend": 16,
+      "total": 49
+    },
+    "server_rendered_navigation_and_authentication_gates_verified": true,
+    "published_bundle_features_verified": true,
+    "public_hosting_redirect_api_protection_and_cors_verified": true,
+    "browser_visual_check_completed": false,
+    "browser_visual_check_limitation": "Computer Use stopped because the current Windows browser URL could not be determined reliably; no further UI automation was attempted.",
+    "account_holder_layout_and_reservation_entry_verified": true,
+    "account_holder_verification_source": "Account holder confirmed the three menus, two venues and reservation-form entry worked after refresh on the live site on 2026-11-29"
+  },
+  "photo_clearing": {
+    "verified_on": "2026-11-29",
+    "implementation_commit": "d73f950447ca49440663512143af61a04e64766c",
+    "deployment_run_url": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46287914834",
+    "deployment_conclusion": "success",
+    "unit_tests": {
+      "backend": 25,
+      "processor": 7,
+      "frontend": 13,
+      "total": 45
+    },
+    "public_frontend_and_authenticated_route_verified": true,
+    "isolated_live_smoke": {
+      "actual_upload_and_s3_triggered_webp": true,
+      "owner_isolation": true,
+      "processing_deletion_conflict": true,
+      "exact_original_and_thumbnail_versions_removed": true,
+      "previous_signed_preview_unavailable": true,
+      "deleted_photos_absent_from_list": true,
+      "retry_safety": true,
+      "daily_quota_retained": true,
+      "replayed_upload_removed_by_deployed_worker": true,
+      "all_synthetic_records_cleaned": true,
+      "existing_user_photos_untouched": true
+    },
+    "account_holder_ui_clearing_verified": true,
+    "account_holder_verification_source": "Account holder confirmed in this conversation that photos stayed absent after clearing and refreshing the published app on 2026-11-29"
+  },
+  "workflow_consolidation": {
+    "verified_on": "2026-11-29",
+    "pull_request": "https://github.com/duuyguyiilmaz/placeup-cloud/pull/2",
+    "successful_pr_run": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46306730214",
+    "successful_main_run": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46307345799",
+    "workflow_files": [
+      "ci.yml",
+      "deploy.yml"
+    ],
+    "both_pr_cloud_plans_no_changes": true,
+    "failed_checks_prevented_cloud_job": true
+  },
+  "infrastructure_consolidation": {
+    "verified_on": "2026-11-30",
+    "pull_request": "https://github.com/duuyguyiilmaz/placeup-cloud/pull/3",
+    "successful_pr_run": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46308320779",
+    "main_merge_commit": "40d4c6fa21de69d6aa977f276d8ce985b64c977f",
+    "successful_main_run": "https://github.com/duuyguyiilmaz/placeup-cloud/actions/runs/46395909438",
+    "both_pr_cloud_plans_no_changes": true,
+    "cloud_plan_apply_frontend_publication_and_hosting_checks_passed": true,
+    "unit_tests": {
+      "backend": 26,
+      "processor": 7,
+      "frontend": 16,
+      "total": 49
+    },
+    "terraform_stacks_validated": [
+      "bootstrap/azure",
+      "bootstrap/aws",
+      "ci",
+      "azure",
+      "aws"
+    ],
+    "resource_addresses_and_remote_state_keys_preserved": true
+  }
+}
