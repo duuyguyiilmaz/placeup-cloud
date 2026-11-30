@@ -41,7 +41,7 @@ $env:AWS_REGION = 'eu-central-1'
 6. In `infra/aws/`, run `terraform init '-backend-config=backend.local.hcl'`, `terraform plan '-out=api.tfplan'`, review and `terraform apply api.tfplan`. The provider verifies the expected AWS account. Keep the built bundle unchanged between plan and apply.
 7. Put the public Entra tenant, frontend client ID, API scope and API URL into ignored `frontend/.env.local`, following `.env.example`. Restart Vite after changing environment configuration. No client secret belongs in these files.
 8. Run `npm.cmd --prefix frontend run dev` from the repository root and open the printed URL. Choose **Sign in → Continue with Microsoft**, using an account in this directory. Alternatively choose **Reserve** on a place first; sign-in resumes that reservation form. Reserve a sample meeting room, refresh and confirm that the reservation remains. Cancel it and verify that its slot becomes available. This interactive check requires the account holder; unit tests alone do not prove browser sign-in.
-9. Deploy to Azure using the pinned CLI and `scripts/deploy-frontend.ps1` as described in the Azure instructions. Run `node scripts/check-hosting.mjs <frontend_url>` to verify public hosting, callback headers, API protection and CORS. Browser sign-in must also be checked on the live origin.
+9. Merge the reviewed application changes to `main` to deploy through GitHub Actions, or manually dispatch **CI** on `main`, as described in the Azure instructions. Run `node scripts/cloud.mjs check-hosting <frontend_url>` to verify public hosting, callback headers, API protection and CORS. Browser sign-in must also be checked on the live origin.
 
 ## Verification and limits
 
@@ -62,7 +62,7 @@ On the published Azure origin, the account holder also verified successful Micro
 - Backend tests exercise signed JWT acceptance/rejection, ID-token audience rejection, ownership isolation and booking validation.
 - The opt-in live DynamoDB check covers competing transactions, persistent reads, isolation, cancellation/rebooking and profile persistence. It uses unique test partitions and cleans them afterward.
 - Public health should return 200. Protected endpoints without a token or with a forged token should return 401. CORS allows only configured frontend origins.
-- `scripts/check-hosting.mjs` passed against the published site: HTML/compiled JavaScript load, redirect bridge with `no-store`/`no-referrer`, API health, unauthenticated profile rejection, successful CORS preflight from the exact production origin, and exclusion of an unknown origin.
+- Public hosting checks passed against the published site: HTML/compiled JavaScript load, redirect bridge with `no-store`/`no-referrer`, API health, unauthenticated profile rejection, successful CORS preflight from the exact production origin, and exclusion of an unknown origin.
 - After deployment, both application stacks passed Terraform validation and returned no-change plans with `-detailed-exitcode` equal to 0. The production CORS update changed only the API's allowed origins.
 - Browser sign-in and the authenticated UI are verified separately by the account holder; see the dated results above.
 

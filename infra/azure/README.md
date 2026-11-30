@@ -12,18 +12,6 @@ Supply the existing budgeted `subscription_id` and a supported, eligible `hostin
 
 The frontend is deployed at <https://yellow-forest-0a632340f.6.azurestaticapps.net>. The account holder verified Microsoft sign-in and existing reservations there. Public smoke checks verified the compiled scripts, redirect bridge/cache headers, API health, authentication enforcement and exact production CORS origin.
 
-After a successful apply, add `frontend_url` to the AWS stack's `cors_origins` and review/apply the AWS plan. Configure the frontend's public `VITE_*` values before building. Install Microsoft's pinned CLI into the ignored tools folder:
+GitHub Actions handles deployment after merging to `main`, or through a manual **CI → Run workflow** dispatch on `main`. It adds `frontend_url` to the AWS CORS inputs, applies the cloud plans, builds with the resulting public `VITE_*` configuration and publishes using Microsoft's pinned CLI. The deployment token is masked in GitHub logs, passed only through the CLI's process environment and never stored in browser configuration or the keychain. The duplicate local PowerShell deployment helper has been retired.
 
-```powershell
-npm.cmd install --prefix .local-tools/swa-cli --no-audit --no-fund --save-exact @azure/static-web-apps-cli@2.1.0
-```
-
-From the repository root, deploy the built frontend:
-
-```powershell
-./scripts/deploy-frontend.ps1 -SwaExecutable './.local-tools/swa-cli/node_modules/.bin/swa.cmd'
-```
-
-If Terraform is not on the current shell's PATH, supply `-TerraformExecutable` with its installed executable path. The script builds the frontend, obtains the existing site's deployment token through Azure CLI, passes it only through a temporary process environment variable, disables keychain persistence, and restores the prior environment afterward. It never prints or commits the token. Do not use `--print-token` or add a deployment token to browser configuration.
-
-Run `node scripts/check-hosting.mjs <frontend_url>` from the repository root for the public smoke checks. It uses `VITE_API_BASE_URL` from the environment or the ignored `frontend/.env.local` and does not need an access token. GitHub OIDC PR plans and actual main-merge deployment are verified in [CI/CD evidence](../../docs/ci-cd.md). Account-holder browser results are recorded in [application setup](../../docs/application-setup.md).
+Run `node scripts/cloud.mjs check-hosting <frontend_url>` from the repository root for the public smoke checks. It uses `VITE_API_BASE_URL` from the environment or the ignored `frontend/.env.local` and does not need an access token. GitHub OIDC PR plans and actual main-merge deployment are verified in [CI/CD evidence](../../docs/ci-cd.md). Account-holder browser results are recorded in [application setup](../../docs/application-setup.md).

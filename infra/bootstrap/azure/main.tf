@@ -1,3 +1,81 @@
+# Terraform and providers
+terraform {
+  required_version = ">= 1.17.0, < 2.0.0"
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "= 5.14.0"
+    }
+  }
+}
+
+# Remote state
+# Created by this stack after the two budget alerts exist. See ../README.md.
+terraform {
+  backend "azurerm" {
+    use_azuread_auth = true
+    use_cli          = true
+  }
+}
+
+# Inputs
+variable "subscription_id" {
+  type        = string
+  description = "The Azure subscription selected and verified during bootstrap."
+}
+
+variable "notification_email" {
+  type        = string
+  sensitive   = true
+  description = "The account holder's chosen budget notification address."
+  validation {
+    condition     = can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", var.notification_email))
+    error_message = "Provide a valid notification email address."
+  }
+}
+
+variable "budget_amount" {
+  type        = number
+  default     = 5
+  description = "Monthly alert amount in the subscription billing currency; verify USD after creation."
+  validation {
+    condition     = var.budget_amount > 0 && var.budget_amount <= 30
+    error_message = "The project budget must be greater than zero and no more than 30."
+  }
+}
+
+variable "budget_start_date" {
+  type        = string
+  description = "First day of the current month, for example 2026-11-01T00:00:00Z."
+  validation {
+    condition     = can(regex("^[0-9]{4}-[0-9]{2}-01T00:00:00Z$", var.budget_start_date))
+    error_message = "Use the first day of the month in UTC RFC3339 format."
+  }
+}
+
+variable "location" {
+  type    = string
+  default = "westeurope"
+}
+
+variable "storage_location" {
+  type        = string
+  default     = null
+  nullable    = true
+  description = "A verified region accepting storage for this subscription. Separate from resource-group metadata location."
+  validation {
+    condition     = !var.enable_remote_state || var.storage_location != null
+    error_message = "Choose a verified eligible storage_location before enabling remote state."
+  }
+}
+
+variable "enable_remote_state" {
+  type        = bool
+  default     = true
+  description = "Temporarily false for the initial budget-only apply; keep true after bootstrap."
+}
+
+# Resources
 provider "azurerm" {
   subscription_id                 = var.subscription_id
   resource_provider_registrations = "none"
@@ -86,4 +164,21 @@ resource "azurerm_storage_container" "state" {
   container_access_type = "private"
 
   depends_on = [azurerm_role_assignment.state_writer]
+}
+
+# Outputs
+output "budget_id" {
+  value = azurerm_consumption_budget_subscription.project.id
+}
+
+output "state_storage_account" {
+  value = try(azurerm_storage_account.state[0].name, null)
+}
+
+output "state_container" {
+  value = try(azurerm_storage_container.state[0].name, null)
+}
+
+output "state_resource_group" {
+  value = try(azurerm_resource_group.state[0].name, null)
 }
