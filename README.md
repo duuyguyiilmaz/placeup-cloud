@@ -4,7 +4,6 @@ PlaceUp lets a team reserve an hour at one of two sample meeting spaces in Istan
 
 [Open PlaceUp](https://yellow-forest-0a632340f.6.azurestaticapps.net) · Sign in with an account in the project's Microsoft directory.
 
-**Demo video** · Recording link pending.
 
 ## Deployed multi-cloud architecture
 
